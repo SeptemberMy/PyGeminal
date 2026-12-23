@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pygeminal"
+version = "0.1.0"
+description = "Geminal-based electronic structure methods with PySCF"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+docs = ["sphinx", "sphinx-rtd-theme", "myst-parser"]
+
+# Flat layout: this project directory is itself the importable package
+# ``pygeminal`` (contains __init__.py, apig.py, integrals.py, core/).
+[tool.setuptools]
+packages = ["pygeminal", "pygeminal.core"]
+package-dir = {pygeminal = ".", "pygeminal.core" = "core"}
