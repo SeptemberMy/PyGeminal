@@ -32,6 +32,7 @@ from pygeminal import (
 )
 from pygeminal.detsrtingci import report_ci
 from pygeminal.integrals import mo_space_integrals
+from pygeminal.runtime import Timer, configure_runtime
 
 
 def main(argv=None):
@@ -52,6 +53,7 @@ def main(argv=None):
         help="determinant-string file (default: enumerate all for active space)",
     )
     args = ap.parse_args(argv)
+    total = Timer().start()
 
     dat = read_gamess_dat(args.dat)
     print("[gamess] $DATA geometry atoms: %s" % len(dat["geom"] or []))
@@ -61,9 +63,11 @@ def main(argv=None):
         % str(None if dat["mo"] is None else dat["mo"].shape)
     )
 
-    mol, mo_all = load_gamess_system(args.dat, basis=args.basis)
+    with Timer() as t_load:
+        mol, mo_all = load_gamess_system(args.dat, basis=args.basis)
     if mo_all is None:
         raise ValueError("$VEC block not found in %s" % args.dat)
+    configure_runtime(mol)
 
     norb = int(args.norb) if args.norb is not None else min(6, mo_all.shape[1])
     nalpha = int(args.nalpha) if args.nalpha is not None else int(mol.nelec[0])
@@ -76,23 +80,25 @@ def main(argv=None):
         )
     mo = mo_all[:, :norb]
 
-    h1, h2, ecore = mo_space_integrals(mol, mo)
+    with Timer() as t_int:
+        h1, h2, ecore = mo_space_integrals(mol, mo)
     if args.dets:
         det_strings = load_det_strings(args.dets, norb)
     else:
         det_strings = enumerate_det_strings(norb, nelec)
 
-    H, S2, na, nb = build_fci_matrices(h1, h2, ecore, norb, nelec)
-    res = ci_from_det_strings(
-        h1,
-        h2,
-        ecore,
-        norb,
-        nelec,
-        det_strings,
-        spin_adapted=True,
-        mats=(H, S2, na, nb),
-    )
+    with Timer() as t_ci:
+        H, S2, na, nb = build_fci_matrices(h1, h2, ecore, norb, nelec)
+        res = ci_from_det_strings(
+            h1,
+            h2,
+            ecore,
+            norb,
+            nelec,
+            det_strings,
+            spin_adapted=True,
+            mats=(H, S2, na, nb),
+        )
 
     hf_det = ab_to_det_string(
         (1 << nelec[0]) - 1, (1 << nelec[1]) - 1, norb
@@ -102,9 +108,12 @@ def main(argv=None):
         "[gamess] E(HF det)   = %.12f"
         % determinant_energy(hf_det, h1, h2, ecore, norb, nelec)
     )
-    print("[gamess] CASCI       = %.12f" % np.linalg.eigvalsh(H)[0])
+    print("[gamess] CASCI       = %.12f  (integrals %.3f s, CI %.3f s)"
+          % (np.linalg.eigvalsh(H)[0], t_int.elapsed, t_ci.elapsed))
     print("[gamess] Enuc+core   = %.12f" % ecore)
     report_ci(res, title="GAMESS %s" % args.dat)
+    print("[gamess] load time: %.3f s" % t_load.elapsed)
+    print("Total wall time: %.3f s" % total.stop())
 
 
 if __name__ == "__main__":

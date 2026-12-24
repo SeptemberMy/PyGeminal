@@ -19,6 +19,8 @@ tools for determinant-string CI and GAMESS-US punch files.
 - Orbital optimization for all of the above through `pygeminal.mcscf`
 - Determinant-string CI (`pygeminal.detsrtingci`)
 - GAMESS punch-file readers (`pygeminal.read_gamess_data`)
+- Runtime helpers for thread/memory settings and wall-clock timing
+  (`pygeminal.runtime`: `configure_runtime`, `Timer`)
 
 ```{toctree}
 :maxdepth: 2
@@ -27,6 +29,7 @@ tools for determinant-string CI and GAMESS-US punch files.
 installation
 quickstart
 examples
+runtime
 ```
 
 ```{toctree}

@@ -18,6 +18,7 @@ from .apsg import APSG
 from .gvb import GVBPP
 from .ssg import SSG
 from .integrals import stable_rhf
+from .runtime import Timer, configure_runtime
 from . import detsrtingci, pairci, pccd, read_gamess_data
 from .pccd import PCCD, VPCCD
 from .detsrtingci import (
@@ -44,6 +45,8 @@ __all__ = [
     "VPCCD",
     "apig_vector",
     "stable_rhf",
+    "Timer",
+    "configure_runtime",
     "pairci",
     "pccd",
     "detsrtingci",

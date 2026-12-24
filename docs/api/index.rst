@@ -15,6 +15,7 @@ modules, classes and functions are listed below.
    pygeminal.pairci
    pygeminal.mcscf
    pygeminal.integrals
+   pygeminal.runtime
    pygeminal.detsrtingci
    pygeminal.read_gamess_data
    pygeminal.core.pairspace

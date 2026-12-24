@@ -1,22 +1,8 @@
 """Example: SSG (strongly orthogonal geminals, closed-shell RSSG) for LiH/6-31G.
 
-Corresponds to the Q-Chem input:
-    $molecule
-    0 1
-    Li  0.000000  0.000000  0.000000
-    H   0.000000  0.000000  1.776000
-    $end
-    $rem
-    JOBTYPE        sp
-    METHOD         HF
-    BASIS          6-31G
-    SSG            1
-    $end
-
-Q-Chem's SSG=1 is applied to the full orbital space of the molecule; here all
-6-31G basis functions are active (ncas = mol.nao), with all four electrons
-correlated (nelecas = 4, i.e. two geminals/pairs).  Fixed-orbital SSG
-(variational subspace partition by single-orbital moves) and orbital-
+All 6-31G basis functions are active (ncas = mol.nao), with all four
+electrons correlated (nelecas = 4, i.e. two geminals/pairs).  Fixed-orbital
+SSG (variational subspace partition by single-orbital moves) and orbital-
 optimized SSG/OO-SSG (variational subspaces + orbital optimization through
 PySCF mc1step.CASSCF) are both computed.
 
@@ -31,18 +17,22 @@ from pyscf import gto, scf
 from pygeminal import APSG, SSG
 from pygeminal.apsg import default_subspaces
 from pygeminal.mcscf import SSG_CASSCF
+from pygeminal.runtime import Timer, configure_runtime
 
 
 def main():
+    total = Timer().start()
     mol = gto.M(
         atom="Li 0.000000 0.000000 0.000000; H 0.000000 0.000000 1.776000",
         basis="6-31g",
         unit="Angstrom",
         verbose=0,
     )
-    mf = scf.RHF(mol).run()
+    configure_runtime(mol)
+    with Timer() as t_rhf:
+        mf = scf.RHF(mol).run()
     print("nao = %d  nelec = %d" % (mol.nao, mol.nelectron))
-    print("RHF energy: %.12f" % mf.e_tot)
+    print("RHF energy: %.12f  (%.3f s)" % (mf.e_tot, t_rhf.elapsed))
 
     ncas = mol.nao
     nelecas = mol.nelectron
@@ -51,26 +41,28 @@ def main():
     print("initial geminal subspaces:", subs)
 
     # Reference APSG with the default partition (fixed orbitals and subspaces).
-    apsg = APSG.from_mf(
-        mf,
-        ncas=ncas,
-        nelecas=nelecas,
-        subspaces=subs,
-        verbose=False,
-    ).run()
-    print("APSG (fixed partition): %.12f" % apsg.e_tot)
+    with Timer() as t_apsg:
+        apsg = APSG.from_mf(
+            mf,
+            ncas=ncas,
+            nelecas=nelecas,
+            subspaces=subs,
+            verbose=False,
+        ).run()
+    print("APSG (fixed partition): %.12f  (%.3f s)" % (apsg.e_tot, t_apsg.elapsed))
 
     # Fixed RHF MOs: variationally optimize the geminal subspaces.
-    ssg = SSG.from_mf(
-        mf,
-        ncas=ncas,
-        nelecas=nelecas,
-        subspaces=subs,
-        verbose=False,
-    ).run()
+    with Timer() as t_ssg:
+        ssg = SSG.from_mf(
+            mf,
+            ncas=ncas,
+            nelecas=nelecas,
+            subspaces=subs,
+            verbose=False,
+        ).run()
     print(
-        "SSG (fixed RHF MOs): %.12f  final subspaces=%s  moves=%d"
-        % (ssg.e_tot, ssg.subspaces, len(ssg.move_history))
+        "SSG (fixed RHF MOs): %.12f  final subspaces=%s  moves=%d  (%.3f s)"
+        % (ssg.e_tot, ssg.subspaces, len(ssg.move_history), t_ssg.elapsed)
     )
     for rec in ssg.move_history:
         print(
@@ -85,23 +77,25 @@ def main():
         )
 
     # Orbital-optimized SSG (subspaces + orbitals varied).
-    mc = SSG_CASSCF(
-        mf,
-        ncas,
-        nelecas,
-        subspaces=subs,
-        tol=1e-10,
-        max_cycle=200,
-        apsg_verbose=False,
-        max_subspace_cycle=20,
-        ssg_verbose=False,
-    )
-    mc.max_cycle_macro = 200
-    mc.conv_tol = 1e-7
-    e_tot = mc.kernel()[0]
+    with Timer() as t_oo:
+        mc = SSG_CASSCF(
+            mf,
+            ncas,
+            nelecas,
+            subspaces=subs,
+            tol=1e-10,
+            max_cycle=200,
+            apsg_verbose=False,
+            max_subspace_cycle=20,
+            ssg_verbose=False,
+        )
+        mc.max_cycle_macro = 200
+        mc.conv_tol = 1e-7
+        e_tot = mc.kernel()[0]
     print(
-        "OO-SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s"
-        % (e_tot, mc.converged, mc.subspace_converged, mc.fcisolver.subspaces)
+        "OO-SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s  (%.3f s)"
+        % (e_tot, mc.converged, mc.subspace_converged, mc.fcisolver.subspaces,
+           t_oo.elapsed)
     )
     print("energy lowering from orbital optimization: %.3e Ha" % (ssg.e_tot - e_tot))
 
@@ -110,6 +104,7 @@ def main():
         "1-RDM eigenvalues in final active MO basis:",
         np.array2string(np.linalg.eigvalsh(dm1), precision=6),
     )
+    print("Total wall time: %.3f s" % total.stop())
 
 
 if __name__ == "__main__":

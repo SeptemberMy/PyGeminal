@@ -3,7 +3,9 @@
 All molecular examples start from a PySCF molecule and mean-field object.
 `stable_rhf` runs RHF and re-optimizes from stability-analysis orbitals when
 an internal SCF instability is detected, which is useful for reproducible
-orbital bases.
+orbital bases.  Call `configure_runtime(mol)` after creating the molecule to
+apply thread/memory limits (see {doc}`runtime`); `Timer` measures elapsed
+wall time.
 
 ## APIG
 

@@ -58,6 +58,9 @@ vpccd = VPCCD.from_mf(mf, ncas=2, nelecas=2, verbose=False).run()
 print(vpccd.e_tot, vpccd.make_rdm1())
 ```
 
+For a larger frozen-core example, see `examples/water_oopccd_ccpvdz.py`
+(H2O/cc-pVDZ, frozen O 1s, 23 active orbitals, 4 electron pairs).
+
 ## Orbital optimization
 
 Two orbital-optimization variants are available through

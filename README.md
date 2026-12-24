@@ -27,6 +27,9 @@ Geminal-based electronic structure methods built on top of
   `PCCD_CASSCF`, `VPCCD_CASCI`, `VPCCD_CASSCF`).
 - Determinant-string CI tools (`pygeminal.detsrtingci`) and GAMESS-US punch
   (`$DATA`/`$VEC`) readers (`pygeminal.read_gamess_data`).
+- Runtime helpers for thread/memory settings and wall-clock timing
+  (`pygeminal.runtime`: `configure_runtime`, `Timer`); all examples print
+  per-stage and total wall times.
 
 ## Installation
 
@@ -89,9 +92,43 @@ python examples/h2o_oo_gvbpp.py
 python examples/h2o_ccpvdz_gvbpp.py
 python examples/lih_ssg.py
 python examples/h2_pccd.py
+python examples/water_oopccd_ccpvdz.py   # OO-pCCD for H2O/cc-pVDZ
 python examples/h2dimer_det_ci.py
 python examples/h2dimer_gamess_dat.py path/to/job.dat
 ```
+
+## Runtime settings and timing
+
+All examples call `configure_runtime(mol)` and report wall-clock times for
+each stage and in total.  Thread and memory limits are controlled through
+environment variables (recommended: export them before launching Python) or
+directly in Python:
+
+```bash
+# Linux / macOS example
+export OMP_NUM_THREADS=8
+export OPENBLAS_NUM_THREADS=8
+export MKL_NUM_THREADS=8
+export PYGEMINAL_THREADS=8
+export PYGEMINAL_MAX_MEMORY=8000   # MB
+python examples/water_oopccd_ccpvdz.py
+```
+
+```python
+from pygeminal import Timer, configure_runtime
+
+configure_runtime(mol, threads=8, max_memory=8000)
+with Timer() as t:
+    ...
+print("elapsed: %.3f s" % t.elapsed)
+```
+
+`configure_runtime` applies the thread count through `pyscf.lib.num_threads`
+and sets `mol.max_memory` (MB); when neither `PYGEMINAL_THREADS` nor
+`OMP_NUM_THREADS` is set, examples default to 1 thread to avoid
+oversubscribing shared servers.  See `docs/runtime.md` for details, including
+the note that BLAS/OpenMP variables must be exported before Python starts to
+limit an already loaded NumPy/OpenBLAS/MKL library.
 
 ## Tests
 

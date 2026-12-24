@@ -23,6 +23,7 @@ from pygeminal import (
 )
 from pygeminal.detsrtingci import report_ci
 from pygeminal.integrals import mo_space_integrals
+from pygeminal.runtime import Timer, configure_runtime
 
 # Geometry in Angstrom.
 H2_DIMER_GEOM = [
@@ -34,37 +35,44 @@ H2_DIMER_GEOM = [
 
 
 def main():
+    total = Timer().start()
     data = Path(__file__).resolve().parent / "data" / "h2dimer_101_dets.txt"
     norb = 6
     nelec = (2, 2)
 
     mol = gto.M(atom=H2_DIMER_GEOM, basis="cc-pvdz", unit="Angstrom", verbose=0)
-    mf = stable_rhf(mol)
-    mo = mf.mo_coeff[:, :norb]
+    configure_runtime(mol)
+    with Timer() as t_rhf:
+        mf = stable_rhf(mol)
+        mo = mf.mo_coeff[:, :norb]
 
-    h1, h2, ecore = mo_space_integrals(mol, mo)
+    with Timer() as t_int:
+        h1, h2, ecore = mo_space_integrals(mol, mo)
     det_strings = load_det_strings(data, norb)
 
-    H, S2, na, nb = build_fci_matrices(h1, h2, ecore, norb, nelec)
-    res = ci_from_det_strings(
-        h1,
-        h2,
-        ecore,
-        norb,
-        nelec,
-        det_strings,
-        spin_adapted=True,
-        mats=(H, S2, na, nb),
-    )
+    with Timer() as t_ci:
+        H, S2, na, nb = build_fci_matrices(h1, h2, ecore, norb, nelec)
+        res = ci_from_det_strings(
+            h1,
+            h2,
+            ecore,
+            norb,
+            nelec,
+            det_strings,
+            spin_adapted=True,
+            mats=(H, S2, na, nb),
+        )
 
     hf_det = ab_to_det_string(0b11, 0b11, norb)
     e_hf_det = determinant_energy(hf_det, h1, h2, ecore, norb, nelec)
 
-    print("[pyscf] E_SCF       = %.12f" % mf.e_tot)
+    print("[pyscf] E_SCF       = %.12f  (RHF %.3f s)" % (mf.e_tot, t_rhf.elapsed))
     print("[pyscf] E(HF det)   = %.12f  (%s)" % (e_hf_det, hf_det))
-    print("[pyscf] CASCI       = %.12f" % np.linalg.eigvalsh(H)[0])
+    print("[pyscf] CASCI       = %.12f  (integrals %.3f s, CI %.3f s)"
+          % (np.linalg.eigvalsh(H)[0], t_int.elapsed, t_ci.elapsed))
     print("[pyscf] Enuc+core   = %.12f" % ecore)
     report_ci(res, title="PySCF cc-pVDZ")
+    print("Total wall time: %.3f s" % total.stop())
 
 
 if __name__ == "__main__":

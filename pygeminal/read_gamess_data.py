@@ -7,8 +7,7 @@ The punch file written by GAMESS-US contains, among other blocks,
 * ``$VEC``  -- molecular orbital coefficients in 5-AO blocks.
 
 These helpers parse those two blocks into NumPy arrays / PySCF-compatible
-objects and are intended for validating pygeminal results against GAMESS
-wave functions (e.g. GVB-PP or CI wave functions exported via the punch file).
+objects for use by the determinant-string CI tools.
 """
 
 from __future__ import annotations
