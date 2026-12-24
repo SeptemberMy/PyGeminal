@@ -65,6 +65,22 @@ mc.canonicalization = False
 e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 ```
 
+## pCCD / AP1roG
+
+```python
+from pygeminal import PCCD, VPCCD, stable_rhf
+
+pccd = PCCD.from_mf(mf, ncas=4, nelecas=4, verbose=False).run()
+print(pccd.e_tot, pccd.converged, pccd.t)
+vpccd = VPCCD.from_mf(mf, ncas=4, nelecas=4, verbose=False).run()
+print(vpccd.e_tot)
+```
+
+For orbital optimization use `PCCD_CASSCF` (vOO-pCCD, projected amplitudes
+with Lagrange multipliers) or `VPCCD_CASSCF` (variational pCCD) from
+`pygeminal.mcscf`. The `occ_orbitals` argument can be used to choose a custom
+set of reference occupied orbitals in the active space.
+
 ## Orbital optimization
 
 The `pygeminal.mcscf` module wraps the APIG, APSG, GVB-pp and SSG solvers in

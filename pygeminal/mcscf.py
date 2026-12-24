@@ -33,6 +33,7 @@ from .apig import APIG
 from .apsg import APSG, density_from_coeffs, normalize_subspaces
 from .gvb import GVBPP, normalize_gvb_subspaces
 from .pairci import solve as solve_pairci
+from .pccd import PCCD, VPCCD, effective_densities, normalize_orbitals
 from .ssg import SSG, partition_key
 from .core.hamiltonian import PairHamiltonian
 from .core.pairspace import PairSpace
@@ -545,3 +546,293 @@ class SSG_CASSCF(mc1step.CASSCF):
                 callback=callback,
             )
         return result
+
+
+class PCCDFCISolver:
+    """FCI-like adapter of projected pCCD (:class:`pygeminal.pccd.PCCD`).
+
+    The CI vector stores the amplitudes and the Lagrange multipliers as a
+    flattened array [t.ravel(), lambda.ravel()].  ``make_rdm12`` returns the
+    effective (relaxed) density matrices of the pCCD Lagrangian, which give
+    the exact orbital gradient for the vOO-pCCD orbital optimization when
+    the solver is used inside :class:`PCCD_CASSCF`.
+    """
+
+    def __init__(self, mf_or_mol=None, occ_orbitals=None, **pccd_kwargs):
+        mol = getattr(mf_or_mol, "mol", None)
+        if mol is None and hasattr(mf_or_mol, "nelectron"):
+            mol = mf_or_mol
+        self.mol = mol
+        self.verbose = int(getattr(mf_or_mol, "verbose", getattr(mol, "verbose", 0)))
+        self.stdout = getattr(mf_or_mol, "stdout", getattr(mol, "stdout", sys.stdout))
+
+        self.max_cycle = 50
+        self.conv_tol = 1e-8
+        self.lindep = 1e-12
+        self.nroots = 1
+        self.converged = False
+
+        self.occ_orbitals = occ_orbitals
+        self.pccd_kwargs = dict(pccd_kwargs)
+        self.e_tot = None
+        self.ci = None
+        self.last_solver = None
+        self._last_t = None
+        self._dm1 = None
+        self._dm2 = None
+
+    def dump_flags(self, verbose=None):
+        log = logger.new_logger(self, verbose)
+        log.info("pCCD FCISolver: %s", self.pccd_kwargs)
+
+    def _n_pairs(self, norb, nelecas):
+        return _npair_from_nelecas(nelecas)
+
+    def _t_from_ci(self, ci0, norb, npair):
+        if ci0 is None:
+            return None
+        arr = np.asarray(ci0, dtype=np.float64)
+        V = int(norb) - npair
+        dim = V * npair
+        if dim == 0:
+            return np.zeros((0, npair), dtype=np.float64)
+        if arr.ndim == 2:
+            if arr.shape == (V, npair):
+                return arr.copy()
+            if arr.shape == (int(norb), npair):
+                occ, virt = normalize_orbitals(int(norb), npair, self.occ_orbitals)
+                return arr[np.ix_(virt, occ)].copy()
+        flat = arr.reshape(-1)
+        if flat.size >= dim and flat.size in (dim, 2 * dim):
+            return flat[:dim].reshape(V, npair).copy()
+        if flat.size == dim:
+            return flat.reshape(V, npair).copy()
+        return None
+
+    def _unpack_ci(self, civec, norb, nelecas):
+        npair = self._n_pairs(norb, nelecas)
+        V = int(norb) - npair
+        dim = V * npair
+        if civec is not None:
+            arr = np.asarray(civec, dtype=np.float64).reshape(-1)
+            if arr.size == 2 * dim:
+                return (
+                    arr[:dim].reshape(V, npair).copy(),
+                    arr[dim:].reshape(V, npair).copy(),
+                )
+        solver = self.last_solver
+        if solver is None:
+            raise RuntimeError("call kernel() before requesting density matrices")
+        t = solver.t if solver.t is not None else np.zeros((V, npair))
+        lam = solver.lam if solver.lam is not None else np.zeros((V, npair))
+        return t.copy(), lam.copy()
+
+    def kernel(self, h1e, eri, norb, nelecas, ci0=None, ecore=0.0, verbose=None, **kwargs):
+        """Solve pCCD and its lambda equations for the active-space integrals."""
+        norb = int(norb)
+        npair = self._n_pairs(norb, nelecas)
+        problem = PairHamiltonian.from_eri(
+            np.asarray(h1e, dtype=np.float64), eri, npair=npair,
+            ecore=float(ecore), check=False,
+        )
+        opts = dict(self.pccd_kwargs)
+        inner_verbose = opts.pop("pccd_verbose", False)
+        opts.setdefault("verbose", inner_verbose)
+        # effective (relaxed) densities need the Lagrange multipliers
+        opts["solve_lambda"] = True
+        t0 = self._t_from_ci(ci0, norb, npair)
+        if t0 is None and self._last_t is not None:
+            V = norb - npair
+            if np.shape(self._last_t) == (V, npair):
+                t0 = self._last_t.copy()
+        if t0 is not None:
+            opts["c0"] = t0
+        solver = PCCD(problem, occ_orbitals=self.occ_orbitals, **opts)
+        solver.kernel()
+        self.last_solver = solver
+        self._last_t = None if solver.t is None else solver.t.copy()
+        self.e_tot = float(solver.e_tot)
+        V = norb - npair
+        t = solver.t if solver.t is not None else np.zeros((V, npair))
+        lam = solver.lam if solver.lam is not None else np.zeros_like(t)
+        self.ci = np.concatenate([t.ravel(), lam.ravel()])
+        self._dm1 = None if solver.dm1 is None else solver.dm1.copy()
+        self._dm2 = None if solver.dm2 is None else solver.dm2.copy()
+        self.converged = bool(solver.converged)
+        if self._dm1 is None:
+            self._dm1, self._dm2 = effective_densities(
+                solver.problem, t, lam, self.occ_orbitals
+            )
+        return self.e_tot, self.ci
+
+    def make_rdm12(self, civec, norb, nelecas, reorder=True):
+        """Return the effective (relaxed) density matrices (dm1, dm2)."""
+        solver = self.last_solver
+        if solver is None:
+            raise RuntimeError("call kernel() before make_rdm12()")
+        if civec is not None and self.ci is not None:
+            arr = np.asarray(civec, dtype=np.float64).reshape(-1)
+            if arr.size == self.ci.size and np.array_equal(arr, self.ci):
+                if self._dm1 is not None and self._dm2 is not None:
+                    return self._dm1.copy(), self._dm2.copy()
+        t, lam = self._unpack_ci(civec, norb, nelecas)
+        return effective_densities(solver.problem, t, lam, self.occ_orbitals)
+
+    def make_rdm1(self, civec, norb, nelecas, reorder=True):
+        return self.make_rdm12(civec, norb, nelecas, reorder=reorder)[0]
+
+    def make_rdm2(self, civec, norb, nelecas, reorder=True):
+        return self.make_rdm12(civec, norb, nelecas, reorder=reorder)[1]
+
+    def spin_square(self, civec, norb, nelecas):
+        return 0.0, 0.0
+
+
+class PCCD_CASCI(casci.CASCI):
+    """PySCF CASCI with projected pCCD as the active-space solver (fixed orbitals)."""
+
+    def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, occ_orbitals=None, **pccd_kwargs):
+        casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
+        self.fcisolver = PCCDFCISolver(
+            mf_or_mol, occ_orbitals=occ_orbitals, **pccd_kwargs
+        )
+        self.canonicalization = False
+
+
+class PCCD_CASSCF(mc1step.CASSCF):
+    """Variational orbital-optimized projected pCCD (vOO-pCCD).
+
+    The orbital rotations are optimized with PySCF's 1-step CASSCF machinery
+    using the effective (relaxed) pCCD densities from :class:`PCCDFCISolver`.
+    """
+
+    def __init__(
+        self,
+        mf_or_mol,
+        ncas,
+        nelecas,
+        ncore=None,
+        frozen=None,
+        occ_orbitals=None,
+        **pccd_kwargs,
+    ):
+        mc1step.CASSCF.__init__(self, mf_or_mol, ncas, nelecas, ncore, frozen)
+        self.fcisolver = PCCDFCISolver(
+            mf_or_mol, occ_orbitals=occ_orbitals, **pccd_kwargs
+        )
+        self.internal_rotation = True
+        self.canonicalization = False
+
+
+class VPCCDFCISolver:
+    """FCI-like adapter of variational pCCD (:class:`pygeminal.pccd.VPCCD`).
+
+    The CI object is the normalized seniority-zero state vector in the pair
+    space (as for APIG); ``make_rdm12`` returns the physical RDMs of this
+    wavefunction.  Intended for small active spaces.
+    """
+
+    def __init__(self, mf_or_mol=None, occ_orbitals=None, **vpccd_kwargs):
+        mol = getattr(mf_or_mol, "mol", None)
+        if mol is None and hasattr(mf_or_mol, "nelectron"):
+            mol = mf_or_mol
+        self.mol = mol
+        self.verbose = int(getattr(mf_or_mol, "verbose", getattr(mol, "verbose", 0)))
+        self.stdout = getattr(mf_or_mol, "stdout", getattr(mol, "stdout", sys.stdout))
+
+        self.max_cycle = 50
+        self.conv_tol = 1e-8
+        self.lindep = 1e-12
+        self.nroots = 1
+        self.converged = False
+
+        self.occ_orbitals = occ_orbitals
+        self.vpccd_kwargs = dict(vpccd_kwargs)
+        self.e_tot = None
+        self.ci = None
+        self.last_solver = None
+        self._last_t = None
+
+    def dump_flags(self, verbose=None):
+        log = logger.new_logger(self, verbose)
+        log.info("VpCCD FCISolver: %s", self.vpccd_kwargs)
+
+    def kernel(self, h1e, eri, norb, nelecas, ci0=None, ecore=0.0, verbose=None, **kwargs):
+        norb = int(norb)
+        npair = _npair_from_nelecas(nelecas)
+        problem = PairHamiltonian.from_eri(
+            np.asarray(h1e, dtype=np.float64), eri, npair=npair,
+            ecore=float(ecore), check=False,
+        )
+        opts = dict(self.vpccd_kwargs)
+        inner_verbose = opts.pop("vpccd_verbose", opts.pop("pccd_verbose", False))
+        opts.setdefault("verbose", inner_verbose)
+        V = norb - npair
+        if self._last_t is not None and np.shape(self._last_t) == (V, npair):
+            opts["c0"] = self._last_t.copy()
+        solver = VPCCD(problem, occ_orbitals=self.occ_orbitals, **opts)
+        solver.kernel()
+        self.last_solver = solver
+        self._last_t = None if solver.t is None else solver.t.copy()
+        self.e_tot = float(solver.e_tot)
+        self.ci = solver.vec.copy()
+        self.converged = bool(solver.converged)
+        return self.e_tot, self.ci
+
+    def _density(self, civec, norb, nelecas):
+        npair = _npair_from_nelecas(nelecas)
+        space = PairSpace(int(norb), npair)
+        vec = None
+        if civec is not None:
+            cand = np.asarray(civec, dtype=np.float64).reshape(-1)
+            if cand.size == space.dim:
+                vec = cand
+        if vec is None:
+            if self.last_solver is None:
+                raise RuntimeError("call kernel() before make_rdm12()")
+            vec = self.last_solver.vec
+        return pair_density(space, vec)
+
+    def make_rdm12(self, civec, norb, nelecas, reorder=True):
+        return rdm12_from_pair_density(self._density(civec, norb, nelecas))
+
+    def make_rdm1(self, civec, norb, nelecas, reorder=True):
+        return rdm1_from_pair_density(self._density(civec, norb, nelecas))
+
+    def make_rdm2(self, civec, norb, nelecas, reorder=True):
+        return rdm2_from_pair_density(self._density(civec, norb, nelecas))
+
+    def spin_square(self, civec, norb, nelecas):
+        return 0.0, 0.0
+
+
+class VPCCD_CASCI(casci.CASCI):
+    """PySCF CASCI with variational pCCD as the active-space solver."""
+
+    def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, occ_orbitals=None, **vpccd_kwargs):
+        casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
+        self.fcisolver = VPCCDFCISolver(
+            mf_or_mol, occ_orbitals=occ_orbitals, **vpccd_kwargs
+        )
+        self.canonicalization = False
+
+
+class VPCCD_CASSCF(mc1step.CASSCF):
+    """Orbital-optimized variational pCCD (VpCCD) via PySCF's CASSCF driver."""
+
+    def __init__(
+        self,
+        mf_or_mol,
+        ncas,
+        nelecas,
+        ncore=None,
+        frozen=None,
+        occ_orbitals=None,
+        **vpccd_kwargs,
+    ):
+        mc1step.CASSCF.__init__(self, mf_or_mol, ncas, nelecas, ncore, frozen)
+        self.fcisolver = VPCCDFCISolver(
+            mf_or_mol, occ_orbitals=occ_orbitals, **vpccd_kwargs
+        )
+        self.internal_rotation = True
+        self.canonicalization = False

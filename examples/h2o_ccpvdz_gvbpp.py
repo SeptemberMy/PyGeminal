@@ -76,8 +76,8 @@ def main():
     mc.canonicalization = False
     e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 
-    print("GVB-pp-CASSCF energy: %.12f" % e_tot)
-    print("GVB-pp-CASSCF converged:", mc.converged)
+    print("OO-GVB-pp energy: %.12f" % e_tot)
+    print("OO-GVB-pp converged:", mc.converged)
     print("energy lowering from orbital optimization: %.3e Ha" % (gvb.e_tot - e_tot))
 
     dm1, dm2 = mc.fcisolver.make_rdm12(mc.ci, ncas, nelecas)

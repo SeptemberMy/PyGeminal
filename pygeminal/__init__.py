@@ -18,7 +18,8 @@ from .apsg import APSG
 from .gvb import GVBPP
 from .ssg import SSG
 from .integrals import stable_rhf
-from . import detsrtingci, pairci, read_gamess_data
+from . import detsrtingci, pairci, pccd, read_gamess_data
+from .pccd import PCCD, VPCCD
 from .detsrtingci import (
     ab_to_det_string,
     build_fci_matrices,
@@ -39,9 +40,12 @@ __all__ = [
     "APSG",
     "GVBPP",
     "SSG",
+    "PCCD",
+    "VPCCD",
     "apig_vector",
     "stable_rhf",
     "pairci",
+    "pccd",
     "detsrtingci",
     "read_gamess_data",
     "ab_to_det_string",
@@ -88,6 +92,12 @@ def __getattr__(name):
         "SSGFCISolver",
         "SSG_CASCI",
         "SSG_CASSCF",
+        "PCCDFCISolver",
+        "PCCD_CASCI",
+        "PCCD_CASSCF",
+        "VPCCDFCISolver",
+        "VPCCD_CASCI",
+        "VPCCD_CASSCF",
         "mcscf",
     ):
         import importlib

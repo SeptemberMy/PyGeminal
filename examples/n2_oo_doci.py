@@ -1,4 +1,4 @@
-"""Example: exact DOCI and orbital-optimized DOCI (DOCI-CASSCF) for N2/6-31G.
+"""Example: exact DOCI and orbital-optimized DOCI (OO-DOCI) for N2/6-31G.
 
 Uses the same N2/6-31G setup as the PySCF ``pyscf/doci`` example: 2.0 Angstrom
 bond, 18 spatial orbitals, 14 electrons (7 electron pairs, seniority-zero
@@ -6,7 +6,7 @@ dimension C(18, 7) = 31824).
 
 Run from the project root after ``pip install -e .``:
 
-    python examples/n2_doci_casscf.py
+    python examples/n2_oo_doci.py
 
 Here DOCI is solved with ``pygeminal.pairci`` (PySCF's Davidson eigensolver)
 and orbital optimization reuses PySCF's ``mc1step.CASSCF`` driver through
@@ -59,8 +59,8 @@ def main():
     mc.conv_tol = 1e-7
     e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 
-    print("DOCI-CASSCF energy: %.12f" % e_tot)
-    print("DOCI-CASSCF converged:", mc.converged)
+    print("OO-DOCI energy: %.12f" % e_tot)
+    print("OO-DOCI converged:", mc.converged)
     print("energy lowering from orbital optimization: %.3e Ha" % (e_casci - e_tot))
     dm1, dm2 = mc.fcisolver.make_rdm12(mc.ci, ncas, nelecas)
     occ = np.linalg.eigvalsh(dm1)

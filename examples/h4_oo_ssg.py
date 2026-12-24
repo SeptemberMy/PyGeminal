@@ -2,7 +2,7 @@
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h4_ssg_casscf.py
+    python examples/h4_oo_ssg.py
 """
 
 import numpy as np
@@ -58,7 +58,7 @@ def main():
     mc.conv_tol = 1e-7
     e_tot = mc.kernel()[0]
     print(
-        "SSG-CASSCF: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s"
+        "OO-SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s"
         % (e_tot, mc.converged, mc.subspace_converged, mc.fcisolver.subspaces)
     )
 

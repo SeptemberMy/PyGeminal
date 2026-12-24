@@ -1,9 +1,9 @@
-"""Example: orbital-optimized APIG (APIG-CASSCF) for square H4/STO-3G.
+"""Example: orbital-optimized APIG (OO-APIG) for square H4/STO-3G.
 
 Run from the project root (after ``pip install -e .``):
 
     python examples/h2_apig.py          # fixed-orbital APIG
-    python examples/h4_apig_casscf.py   # CASSCF-driven orbital optimization
+    python examples/h4_oo_apig.py   # orbital optimization (OO)
 """
 
 import numpy as np
@@ -33,9 +33,9 @@ def main():
     mc.max_cycle_macro = 50
     mc.conv_tol = 1e-7
     e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
-    print("APIG-CASSCF (optimized MOs): %.12f" % e_tot)
+    print("OO-APIG: %.12f" % e_tot)
     print("energy lowering from orbital optimization: %.3e Ha" % (fixed.e_tot - e_tot))
-    print("CASSCF converged:", mc.converged)
+    print("orbital-optimized converged:", mc.converged)
     print("geminal coefficients (active MO basis, columns normalized):")
     print(mc.fcisolver.last_solver.coeffs)
 

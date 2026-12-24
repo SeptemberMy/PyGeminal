@@ -15,7 +15,7 @@ From the project root (the directory containing `pyproject.toml`):
 pip install -e .
 ```
 
-This exposes the top-level package `pygeminal`.
+This exposes the top-level package `pygeminal` (sources in `pygeminal/`).
 
 To install the documentation dependencies as well:
 
@@ -32,7 +32,14 @@ print(pygeminal.__version__)
 
 ## Run the tests
 
-After `pip install -e .`, run from the project root:
+The whole suite can be run from the project root with:
+
+```bash
+python tests/run_tests.py
+python tests/run_tests.py pccd -v      # selected module(s)
+```
+
+Individual modules can also be run directly after `pip install -e .`:
 
 ```bash
 python tests/test_core.py
@@ -41,6 +48,7 @@ python tests/test_mcscf.py
 python tests/test_apsg.py
 python tests/test_gvb.py
 python tests/test_ssg.py
+python tests/test_pccd.py
 python tests/test_detci.py
 python tests/test_gamess.py
 ```

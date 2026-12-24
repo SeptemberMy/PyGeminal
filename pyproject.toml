@@ -13,8 +13,7 @@ dependencies = ["numpy", "scipy"]
 [project.optional-dependencies]
 docs = ["sphinx", "sphinx-rtd-theme", "myst-parser"]
 
-# Flat layout: this project directory is itself the importable package
-# ``pygeminal`` (contains __init__.py, apig.py, integrals.py, core/).
+# Package layout: the importable package is ./pygeminal, alongside tests/,
+# examples/ and docs/ in the project root.
 [tool.setuptools]
 packages = ["pygeminal", "pygeminal.core"]
-package-dir = {pygeminal = ".", "pygeminal.core" = "core"}

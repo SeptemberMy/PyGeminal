@@ -2,7 +2,7 @@
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h2o_gvbpp_casscf.py
+    python examples/h2o_oo_gvbpp.py
 """
 
 import numpy as np
@@ -40,9 +40,9 @@ def main():
     mc.conv_tol = 1e-7
     mc.canonicalization = False
     e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
-    print("GVB-pp (optimized MOs): %.12f" % e_tot)
+    print("OO-GVB-pp: %.12f" % e_tot)
     print("energy lowering from orbital optimization: %.3e Ha" % (gvb.e_tot - e_tot))
-    print("GVB-pp-CASSCF converged:", mc.converged)
+    print("OO-GVB-pp converged:", mc.converged)
 
     dm1, dm2 = mc.fcisolver.make_rdm12(mc.ci, mc.ncas, mc.nelecas)
     print(

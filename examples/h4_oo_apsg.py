@@ -2,7 +2,7 @@
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h4_apsg_casscf.py
+    python examples/h4_oo_apsg.py
 """
 
 import numpy as np
@@ -41,9 +41,9 @@ def main():
     mc.conv_tol = 1e-7
     mc.canonicalization = False
     e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
-    print("APSG-CASSCF (optimized MOs): %.12f" % e_tot)
+    print("OO-APSG: %.12f" % e_tot)
     print("energy lowering from orbital optimization: %.3e Ha" % (fixed.e_tot - e_tot))
-    print("CASSCF converged:", mc.converged)
+    print("orbital-optimized converged:", mc.converged)
 
     dm1, dm2 = mc.fcisolver.make_rdm12(mc.ci, mc.ncas, mc.nelecas)
     print(

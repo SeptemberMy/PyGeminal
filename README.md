@@ -14,12 +14,17 @@ Geminal-based electronic structure methods built on top of
   geminal blocks and pair analysis.
 - **SSG/RSSG** (strongly orthogonal geminals with variational geminal
   subspaces).
+- **pCCD/AP1roG** (pair coupled cluster doubles, equivalent to the
+  antisymmetric product of 1-reference-orbital geminals) with projected
+  amplitudes, Lagrange-multiplier orbital optimization, and the variational
+  VpCCD variant for comparison.
 - **DOCI** reference solver (`pairci`) reusing PySCF's Davidson eigensolver,
   with fixed-orbital (`DOCI_CASCI`) and orbital-optimized (`DOCI_CASSCF`)
   wrappers.
 - Orbital optimization through PySCF's existing `mc1step.CASSCF` driver
   (`pygeminal.mcscf`: `CASCI`, `CASSCF`, `APSG_CASCI`, `APSG_CASSCF`,
-  `GVBPP_CASCI`, `GVBPP_CASSCF`, `SSG_CASCI`, `SSG_CASSCF`).
+  `GVBPP_CASCI`, `GVBPP_CASSCF`, `SSG_CASCI`, `SSG_CASSCF`, `PCCD_CASCI`,
+  `PCCD_CASSCF`, `VPCCD_CASCI`, `VPCCD_CASSCF`).
 - Determinant-string CI tools (`pygeminal.detsrtingci`) and GAMESS-US punch
   (`$DATA`/`$VEC`) readers (`pygeminal.read_gamess_data`).
 
@@ -32,6 +37,18 @@ calculations.
 git clone https://github.com/SeptemberMy/pygeminal.git
 cd pygeminal
 pip install -e .
+```
+
+## Project layout
+
+```
+pygeminal/
+├── pygeminal/         # package sources (methods, core/, mcscf.py, ...)
+├── tests/             # unit tests (run_tests.py runs the whole suite)
+├── examples/          # runnable example scripts
+├── docs/              # Sphinx documentation
+├── pyproject.toml
+└── README.md
 ```
 
 For building the documentation:
@@ -63,21 +80,33 @@ Run from the project root after `pip install -e .`:
 ```bash
 python examples/h2_apig.py
 python examples/n2_apig.py
-python examples/n2_apig_casscf.py
-python examples/n2_doci_casscf.py
-python examples/h4_apig_casscf.py
-python examples/h4_apsg_casscf.py
-python examples/h4_ssg_casscf.py
-python examples/h2o_gvbpp_casscf.py
+python examples/n2_oo_apig.py
+python examples/n2_oo_doci.py
+python examples/h4_oo_apig.py
+python examples/h4_oo_apsg.py
+python examples/h4_oo_ssg.py
+python examples/h2o_oo_gvbpp.py
 python examples/h2o_ccpvdz_gvbpp.py
 python examples/lih_ssg.py
+python examples/h2_pccd.py
 python examples/h2dimer_det_ci.py
 python examples/h2dimer_gamess_dat.py path/to/job.dat
 ```
 
 ## Tests
 
-Run from the project root after `pip install -e .`:
+Run the whole suite (or selected modules) from the project root:
+
+```bash
+python tests/run_tests.py                 # all tests in tests/
+python tests/run_tests.py pccd -v         # only tests/test_pccd.py
+python tests/run_tests.py core pccd       # several modules
+python tests/run_tests.py -k test_h4      # filter by test name
+```
+
+`tests/run_tests.py` adds the project root to `sys.path`, so it also works
+before `pip install -e .` (PySCF is still required for the molecular tests).
+Individual test modules can also be run directly after installation:
 
 ```bash
 python tests/test_core.py           # pure NumPy/SciPy core tests
@@ -86,6 +115,7 @@ python tests/test_mcscf.py          # CASCI/CASSCF orbital optimization + RDM ch
 python tests/test_apsg.py           # APSG geminal SCF and mcscf wrappers
 python tests/test_gvb.py            # GVB-pp core, molecules and H2 curve
 python tests/test_ssg.py            # RSSG subspace optimization and mcscf
+python tests/test_pccd.py           # pCCD/AP1roG, VpCCD and orbital optimization
 python tests/test_detci.py          # determinant-string CI tools
 python tests/test_gamess.py         # GAMESS $DATA/$VEC readers
 ```

@@ -16,9 +16,9 @@ Corresponds to the Q-Chem input:
 Q-Chem's SSG=1 is applied to the full orbital space of the molecule; here all
 6-31G basis functions are active (ncas = mol.nao), with all four electrons
 correlated (nelecas = 4, i.e. two geminals/pairs).  Fixed-orbital SSG
-(variational subspace partition by single-orbital moves) and SSG-CASSCF
-(variational subspaces + orbital optimization through PySCF mc1step.CASSCF)
-are both computed.
+(variational subspace partition by single-orbital moves) and orbital-
+optimized SSG/OO-SSG (variational subspaces + orbital optimization through
+PySCF mc1step.CASSCF) are both computed.
 
 Run from the project root after ``pip install -e .``:
 
@@ -100,7 +100,7 @@ def main():
     mc.conv_tol = 1e-7
     e_tot = mc.kernel()[0]
     print(
-        "SSG-CASSCF: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s"
+        "OO-SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s"
         % (e_tot, mc.converged, mc.subspace_converged, mc.fcisolver.subspaces)
     )
     print("energy lowering from orbital optimization: %.3e Ha" % (ssg.e_tot - e_tot))

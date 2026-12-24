@@ -14,6 +14,8 @@ this module only supplies the FCI-like solver interface and warm starts.
 | APSG | `APSG_CASCI` | `APSG_CASSCF` |
 | GVB-pp | `GVBPP_CASCI` | `GVBPP_CASSCF` |
 | SSG/RSSG | `SSG_CASCI` | `SSG_CASSCF` |
+| pCCD/AP1roG (VpCCD) | `PCCD_CASCI` | `PCCD_CASSCF` |
+| variational pCCD | `VPCCD_CASCI` | `VPCCD_CASSCF` |
 
 All classes accept `(mf_or_mol, ncas, nelecas, ncore=None, ...)` and return
 `(e_tot, e_cas, ci, mo_coeff, mo_energy)` from `kernel()`. APIG/APSG/GVB-pp
@@ -81,3 +83,10 @@ For `APSG_CASSCF`, `GVBPP_CASSCF` and `SSG_CASSCF`, pass
 `apsg_verbose=False` (or `gvb_kwargs`/`ssg_kwargs`) to suppress inner solver
 output. `SSG_CASSCF` additionally exposes `subspace_converged`,
 `subspace_history` and `mc.fcisolver.subspaces`.
+
+For `PCCD_CASSCF`, the effective (relaxed) density matrices of the pCCD
+Lagrangian are passed to PySCF, which optimizes the orbitals variationally
+(vOO-pCCD); `PCCD_CASCI` keeps the orbitals fixed. `occ_orbitals` selects the
+reference occupied orbitals of the active space. `VPCCD_CASSCF` optimizes the
+orbitals of the variational pCCD wavefunction using its physical RDMs.
+`pccd_verbose=False` / `vpccd_verbose=False` control inner solver output.

@@ -1,4 +1,4 @@
-"""Example: orbital-optimized APIG (APIG-CASSCF) for N2/6-31G.
+"""Example: orbital-optimized APIG (OO-APIG) for N2/6-31G.
 
 Mirrors the PySCF ``pyscf/doci`` example: N2 with a 2.0 Angstrom bond,
 6-31G basis, 18 spatial orbitals and 14 electrons (7 electron pairs,
@@ -6,9 +6,9 @@ seniority-zero space dimension C(18, 7) = 31824).
 
 Run from the project root after ``pip install -e .``:
 
-    python examples/n2_apig_casscf.py
+    python examples/n2_oo_apig.py
 
-APIG-CASSCF optimizes the active-space orbitals together with the geminal
+OO-APIG optimizes the active-space orbitals together with the geminal
 coefficients C through PySCF's ``mc1step.CASSCF`` driver; the geminal
 coefficients are warm-started between micro iterations.
 """
@@ -64,8 +64,8 @@ def main():
     mc.conv_tol = 1e-7
     e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 
-    print("APIG-CASSCF energy: %.12f" % e_tot)
-    print("APIG-CASSCF converged:", mc.converged)
+    print("OO-APIG energy: %.12f" % e_tot)
+    print("OO-APIG converged:", mc.converged)
     print("energy lowering from orbital optimization: %.3e Ha" % (fixed.e_tot - e_tot))
     print("geminal coefficients C (active MO basis, columns normalized):")
     print(np.asarray(mc.fcisolver.last_solver.coeffs))

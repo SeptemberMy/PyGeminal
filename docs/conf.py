@@ -1,9 +1,9 @@
 import os
 import sys
 
-# Make the flat-layout package (parent of this docs directory) importable so
-# that autodoc can inspect pygeminal without requiring an editable install.
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+# Make the package in the project root importable for autodoc so that the
+# documentation can be built without installing the package first.
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 project = "pygeminal"
 author = "pygeminal contributors"

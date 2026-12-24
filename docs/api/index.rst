@@ -11,6 +11,7 @@ modules, classes and functions are listed below.
    pygeminal.apsg
    pygeminal.gvb
    pygeminal.ssg
+   pygeminal.pccd
    pygeminal.pairci
    pygeminal.mcscf
    pygeminal.integrals
