@@ -45,7 +45,7 @@ def mo_space_integrals(mol, mo, ncore: int = 0) -> Tuple[np.ndarray, np.ndarray,
     Unlike :func:`active_space_integrals` (which starts from a PySCF mean-field
     object), this accepts any MO coefficient matrix, e.g. orbitals read from a
     GAMESS ``$VEC`` block via
-    :func:`pygeminal.read_gamess_data.load_gamess_system`.  It delegates the
+    :func:`PyGeminal.read_gamess_data.load_gamess_system`.  It delegates the
     transformation and core folding to PySCF's
     ``mcscf.casci.CASCI.get_h1eff`` / ``get_h2eff`` (the same route used by
     :func:`active_space_integrals`).
@@ -112,7 +112,7 @@ def active_space_integrals(
         nelecas, npair and the MO coefficients used.
     """
     if nelecas % 2 != 0:
-        raise NotImplementedError("pygeminal currently requires an even active electron count")
+        raise NotImplementedError("PyGeminal currently requires an even active electron count")
     if int(ncas) <= 0:
         raise ValueError("ncas must be positive")
     if mo_coeff is None:

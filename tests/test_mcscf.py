@@ -1,12 +1,12 @@
-"""Tests for orbital-optimized APIG via PySCF's mc1step.CASSCF (pygeminal.mcscf).
+"""Tests for orbital-optimized APIG via PySCF's mc1step.CASSCF (PyGeminal.mcscf).
 
 Run from the project root after ``pip install -e .``:
 
     python tests/test_mcscf.py -v
 
 Requires PySCF.  The core RDM convention is first checked against
-pyscf.fci.direct_spin1.make_rdm12; then CASCI/CASSCF wrappers are checked on
-small closed-shell molecules.
+pyscf.fci.direct_spin1.make_rdm12; then the fixed-orbital and orbital-
+optimization wrappers are checked on small closed-shell molecules.
 """
 
 import unittest
@@ -21,8 +21,8 @@ try:
 except Exception:  # pragma: no cover
     HAS_PYSCF = False
 
-from pygeminal import APIG, PairSpace, stable_rhf
-from pygeminal.core.rdm import pair_density, rdm12_from_pair_density
+from PyGeminal import APIG, PairSpace, stable_rhf
+from PyGeminal.core.rdm import pair_density, rdm12_from_pair_density
 
 
 @unittest.skipUnless(HAS_PYSCF, "PySCF is required for tests.test_mcscf")
@@ -43,8 +43,8 @@ class TestAPIGMCSCF(unittest.TestCase):
             np.testing.assert_allclose(dm1, dm1_ref, atol=1e-12)
             np.testing.assert_allclose(dm2, dm2_ref, atol=1e-12)
 
-    def test_h2_sto3g_casci_casscf(self):
-        from pygeminal.mcscf import CASCI, CASSCF
+    def test_h2_sto3g_fixed_and_orbital_optimization(self):
+        from PyGeminal.mcscf import CASCI, CASSCF
 
         mol = gto.M(atom="H 0 0 0; H 0 0 1.4", basis="sto-3g", verbose=0)
         mf = stable_rhf(mol)
@@ -61,7 +61,7 @@ class TestAPIGMCSCF(unittest.TestCase):
         self.assertLessEqual(e_mc, float(mf.e_tot) + 1e-6)
 
     def test_h4_sto3g_orbital_optimization(self):
-        from pygeminal.mcscf import CASCI, CASSCF
+        from PyGeminal.mcscf import CASCI, CASSCF
 
         mol = gto.M(
             atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -86,8 +86,8 @@ class TestAPIGMCSCF(unittest.TestCase):
         self.assertLessEqual(e_mc, float(mf.e_tot) + 1e-6)
         self.assertAlmostEqual(e_mc, float(mc.fcisolver.last_solver.e_tot), places=8)
         print(
-            "\n[H4/STO-3G square] E_RHF=%.10f  APIG(fixed MO)=%.10f  "
-            "APIG(CASSCF MO)=% .10f  lowering=%.3e Ha"
+            "\n[H4/STO-3G square] E_RHF=%.10f  APIG(fixed MOs)=%.10f  "
+            "OO-APIG=% .10f  lowering=%.3e Ha"
             % (mf.e_tot, e_ci, e_mc, e_ci - e_mc)
         )
 

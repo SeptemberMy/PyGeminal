@@ -16,9 +16,9 @@ coefficients are warm-started between micro iterations.
 import numpy as np
 from pyscf import gto, scf
 
-from pygeminal import APIG
-from pygeminal.mcscf import CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APIG
+from PyGeminal.mcscf import CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
 
     ncas, nelecas = 18, 14
 
-    # Fixed RHF MOs: only the geminal coefficients C are optimized.
+    # Fixed MOs: only the geminal coefficients C are optimized.
     with Timer() as t_fixed:
         fixed = APIG.from_mf(
             mf,
@@ -49,7 +49,7 @@ def main():
             ftol=1e-12,
             verbose=False,
         ).run()
-    print("APIG (fixed RHF MOs): %.12f  (%.3f s)" % (fixed.e_tot, t_fixed.elapsed))
+    print("APIG (fixed MOs): %.12f  (%.3f s)" % (fixed.e_tot, t_fixed.elapsed))
 
     # Orbital-optimized APIG: orbitals are optimized by PySCF mc1step.CASSCF
     # while the inner APIG solve reuses the previous geminal coefficients C.

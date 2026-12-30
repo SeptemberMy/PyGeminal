@@ -1,11 +1,12 @@
-# pygeminal
+# PyGeminal
 
 Geminal-based electronic structure methods built on top of
 [PySCF](https://pyscf.org).
 
-pygeminal provides wavefunction models and utilities for seniority-zero
-geminal methods, orbital optimization through PySCF's CASSCF machinery, and
-tools for determinant-string CI and GAMESS-US punch files.
+PyGeminal provides geminal-based wavefunction models and utilities for
+electronic structure calculations, orbital optimization through PySCF's
+CASSCF/CASCI driver machinery (the wavefunction remains the selected method),
+and tools for determinant-string CI and GAMESS-US punch files.
 
 ## Implemented methods
 
@@ -14,13 +15,9 @@ tools for determinant-string CI and GAMESS-US punch files.
 - **GVB-pp** (perfect-pairing generalized valence bond)
 - **SSG/RSSG** (strongly orthogonal geminals with variational subspaces)
 - **pCCD/AP1roG** (pair coupled cluster doubles / 1-reference-orbital
-  geminals) and its variational variant **VpCCD**
+  geminals) and its variational variant **VpCCD** (variational pCCD)
 - **DOCI** reference solver (`pairci`)
-- Orbital optimization for all of the above through `pygeminal.mcscf`
-- Determinant-string CI (`pygeminal.detsrtingci`)
-- GAMESS punch-file readers (`pygeminal.read_gamess_data`)
-- Runtime helpers for thread/memory settings and wall-clock timing
-  (`pygeminal.runtime`: `configure_runtime`, `Timer`)
+- Orbital optimization for all of the above through `PyGeminal.mcscf`
 
 ```{toctree}
 :maxdepth: 2

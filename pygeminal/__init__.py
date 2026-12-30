@@ -1,4 +1,4 @@
-"""pygeminal: geminal-based electronic structure methods on top of PySCF."""
+"""PyGeminal: geminal-based electronic structure methods on top of PySCF."""
 
 from .core import (
     PairDensity,

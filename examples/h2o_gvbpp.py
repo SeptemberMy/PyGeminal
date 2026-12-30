@@ -1,16 +1,16 @@
-"""Example: GVB-pp and orbital-optimized GVB-pp for H2O/STO-3G.
+"""Example: GVB-pp for H2O/STO-3G (fixed MOs and orbital-optimized).
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h2o_oo_gvbpp.py
+    python examples/h2o_gvbpp.py
 """
 
 import numpy as np
 from pyscf import gto, lo
 
-from pygeminal import GVBPP, stable_rhf
-from pygeminal.mcscf import GVBPP_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import GVBPP, stable_rhf
+from PyGeminal.mcscf import GVBPP_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
     with Timer() as t_fixed:
         gvb = GVBPP.from_mf(mf, ncas=7, nelecas=10, verbose=False).run()
     gvb.analyze()
-    print("GVB-pp (fixed RHF MOs): %.12f  (%.3f s)" % (gvb.e_tot, t_fixed.elapsed))
+    print("GVB-pp (fixed MOs): %.12f  (%.3f s)" % (gvb.e_tot, t_fixed.elapsed))
 
     # Start orbital optimization from Boys-localized active orbitals to avoid
     # the near-RHF local stationary points of the canonical RHF start.
@@ -47,9 +47,9 @@ def main():
         mc.conv_tol = 1e-7
         mc.canonicalization = False
         e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
-    print("OO-GVB-pp: %.12f  (%.3f s)" % (e_tot, t_oo.elapsed))
+    print("GVB-pp: %.12f  (%.3f s)" % (e_tot, t_oo.elapsed))
     print("energy lowering from orbital optimization: %.3e Ha" % (gvb.e_tot - e_tot))
-    print("OO-GVB-pp converged:", mc.converged)
+    print("GVB-pp converged:", mc.converged)
 
     dm1, dm2 = mc.fcisolver.make_rdm12(mc.ci, mc.ncas, mc.nelecas)
     print(

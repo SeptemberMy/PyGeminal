@@ -1,16 +1,16 @@
-"""Example: APSG and orbital-optimized APSG for square H4/STO-3G.
+"""Example: APSG for square H4/STO-3G (fixed MOs and orbital-optimized).
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h4_oo_apsg.py
+    python examples/h4_apsg.py
 """
 
 import numpy as np
 from pyscf import gto
 
-from pygeminal import APSG, stable_rhf
-from pygeminal.mcscf import APSG_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APSG, stable_rhf
+from PyGeminal.mcscf import APSG_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
             mf, ncas=4, nelecas=4, subspaces=subspaces, verbose=False
         ).run()
     fixed.analyze()
-    print("APSG (fixed RHF MOs): %.12f  (%.3f s)" % (fixed.e_tot, t_fixed.elapsed))
+    print("APSG (fixed MOs): %.12f  (%.3f s)" % (fixed.e_tot, t_fixed.elapsed))
 
     with Timer() as t_oo:
         mc = APSG_CASSCF(
@@ -47,7 +47,7 @@ def main():
         mc.conv_tol = 1e-7
         mc.canonicalization = False
         e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
-    print("OO-APSG: %.12f  (%.3f s)" % (e_tot, t_oo.elapsed))
+    print("APSG: %.12f  (%.3f s)" % (e_tot, t_oo.elapsed))
     print("energy lowering from orbital optimization: %.3e Ha" % (fixed.e_tot - e_tot))
     print("orbital-optimized converged:", mc.converged)
 

@@ -5,8 +5,8 @@ import sys
 # documentation can be built without installing the package first.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-project = "pygeminal"
-author = "pygeminal contributors"
+project = "PyGeminal"
+author = "PyGeminal contributors"
 release = "0.1.0"
 
 extensions = [

@@ -1,10 +1,10 @@
 """Example: SSG (strongly orthogonal geminals, closed-shell RSSG) for LiH/6-31G.
 
 All 6-31G basis functions are active (ncas = mol.nao), with all four
-electrons correlated (nelecas = 4, i.e. two geminals/pairs).  Fixed-orbital
-SSG (variational subspace partition by single-orbital moves) and orbital-
-optimized SSG/OO-SSG (variational subspaces + orbital optimization through
-PySCF mc1step.CASSCF) are both computed.
+electrons correlated (nelecas = 4, i.e. two geminals/pairs).  SSG with
+fixed MOs (variational subspace partition by single-orbital moves) and SSG
+with orbital optimization (variational subspaces + orbital optimization
+through PySCF mc1step.CASSCF) are both computed.
 
 Run from the project root after ``pip install -e .``:
 
@@ -14,10 +14,10 @@ Run from the project root after ``pip install -e .``:
 import numpy as np
 from pyscf import gto, scf
 
-from pygeminal import APSG, SSG
-from pygeminal.apsg import default_subspaces
-from pygeminal.mcscf import SSG_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APSG, SSG
+from PyGeminal.apsg import default_subspaces
+from PyGeminal.mcscf import SSG_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -49,9 +49,9 @@ def main():
             subspaces=subs,
             verbose=False,
         ).run()
-    print("APSG (fixed partition): %.12f  (%.3f s)" % (apsg.e_tot, t_apsg.elapsed))
+    print("APSG (fixed MOs, default partition): %.12f  (%.3f s)" % (apsg.e_tot, t_apsg.elapsed))
 
-    # Fixed RHF MOs: variationally optimize the geminal subspaces.
+    # Fixed MOs: variationally optimize the geminal subspaces.
     with Timer() as t_ssg:
         ssg = SSG.from_mf(
             mf,
@@ -61,7 +61,7 @@ def main():
             verbose=False,
         ).run()
     print(
-        "SSG (fixed RHF MOs): %.12f  final subspaces=%s  moves=%d  (%.3f s)"
+        "SSG (fixed MOs): %.12f  final subspaces=%s  moves=%d  (%.3f s)"
         % (ssg.e_tot, ssg.subspaces, len(ssg.move_history), t_ssg.elapsed)
     )
     for rec in ssg.move_history:
@@ -76,7 +76,7 @@ def main():
             )
         )
 
-    # Orbital-optimized SSG (subspaces + orbitals varied).
+    # SSG with orbital optimization (subspaces + orbitals varied).
     with Timer() as t_oo:
         mc = SSG_CASSCF(
             mf,
@@ -93,7 +93,7 @@ def main():
         mc.conv_tol = 1e-7
         e_tot = mc.kernel()[0]
     print(
-        "OO-SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s  (%.3f s)"
+        "SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s  (%.3f s)"
         % (e_tot, mc.converged, mc.subspace_converged, mc.fcisolver.subspaces,
            t_oo.elapsed)
     )

@@ -24,18 +24,19 @@ E     = E_core + H_diag(Phi_0) + sum_{i,a} t_i^a K_{a i}.
 ```
 
 The energy is therefore not variational with respect to the amplitudes (as in
-standard coupled-cluster theory). A variational alternative, which minimizes
-the Rayleigh quotient with respect to both amplitudes and orbitals, is
-provided separately as `VPCCD` for comparison.
+standard coupled-cluster theory). The variational alternative, VpCCD,
+minimizes the Rayleigh quotient with respect to the amplitudes (and orbitals);
+in the literature the projected variant is referred to as traditional pCCD
+(TpCCD). `VPCCD` implements VpCCD for comparison.
 
 ## Entry points
 
-- `pygeminal.PCCD(problem, occ_orbitals=None, c0=None, tol=1e-10, max_cycle=200, diis_space=8, damping=1.0, solver="diis", solve_lambda=True, verbose=True)`
+- `PyGeminal.PCCD(problem, occ_orbitals=None, c0=None, tol=1e-10, max_cycle=200, diis_space=8, damping=1.0, solver="diis", solve_lambda=True, verbose=True)`
 - `PCCD.from_mf(mf, ncas, nelecas, ncore=None, mo_coeff=None, occ_orbitals=None, **kwargs)`
-- `pygeminal.pccd.kernel(h1e, eri, norb, nelec, ecore=0.0, occ_orbitals=None, amplitudes0=None, **kwargs)`
-- `pygeminal.VPCCD(problem, occ_orbitals=None, c0=None, maxiter=500, gtol=1e-8, verbose=True)`
+- `PyGeminal.pccd.kernel(h1e, eri, norb, nelec, ecore=0.0, occ_orbitals=None, amplitudes0=None, **kwargs)`
+- `PyGeminal.VPCCD(problem, occ_orbitals=None, c0=None, maxiter=500, gtol=1e-8, verbose=True)` (VpCCD, variational pCCD)
 - `VPCCD.from_mf(mf, ncas, nelecas, ncore=None, mo_coeff=None, occ_orbitals=None, **kwargs)`
-- `pygeminal.pccd.vpccd_kernel(h1e, eri, norb, nelec, ecore=0.0, occ_orbitals=None, amplitudes0=None, **kwargs)`
+- `PyGeminal.pccd.vpccd_kernel(h1e, eri, norb, nelec, ecore=0.0, occ_orbitals=None, amplitudes0=None, **kwargs)`
 
 `occ_orbitals` selects the `P` reference (occupied) orbitals in the active MO
 basis; it defaults to `range(P)`. The remaining `K - P` orbitals are virtual
@@ -46,7 +47,7 @@ orbitals. The orbital order can also be changed by passing a custom
 
 ```python
 from pyscf import gto
-from pygeminal import PCCD, VPCCD, stable_rhf
+from PyGeminal import PCCD, VPCCD, stable_rhf
 
 mol = gto.M(atom="H 0 0 0; H 0 0 1.4", basis="sto-3g", verbose=0)
 mf = stable_rhf(mol)
@@ -64,18 +65,18 @@ For a larger frozen-core example, see `examples/water_oopccd_ccpvdz.py`
 ## Orbital optimization
 
 Two orbital-optimization variants are available through
-`pygeminal.mcscf`:
+`PyGeminal.mcscf`:
 
 - `PCCD_CASSCF`: variational orbital optimization of the standard projected
   pCCD (vOO-pCCD). The amplitude response is eliminated with Lagrange
-  multipliers `lambda`, solved by `pygeminal.pccd.solve_lambda`; the
+  multipliers `lambda`, solved by `PyGeminal.pccd.solve_lambda`; the
   effective (relaxed) density matrices from the Lagrangian give the exact
   orbital gradient and are used by PySCF's `mc1step.CASSCF` driver.
-- `VPCCD_CASSCF`: orbital optimization of the variational VpCCD using its
+- `VPCCD_CASSCF`: orbital optimization of VpCCD (variational pCCD) using its
   physical RDMs.
 
 ```python
-from pygeminal.mcscf import PCCD_CASSCF, VPCCD_CASSCF
+from PyGeminal.mcscf import PCCD_CASSCF, VPCCD_CASSCF
 
 mc = PCCD_CASSCF(mf, 2, 2, pccd_verbose=False)
 mc.verbose = 0
@@ -104,16 +105,3 @@ e_tot = mc.kernel()[0]
   expands the state and returns the physical expectation-value RDMs.
 - `VPCCD` builds the full seniority-zero state vector (`C(K, P)` size) and
   is intended for small active spaces.
-
-## References
-
-- P. A. Limacher et al., *J. Chem. Theory Comput.* **9**, 1394 (2013),
-  DOI: 10.1021/ct300902c.
-- T. Stein, T. M. Henderson, G. E. Scuseria, *J. Chem. Phys.* **140**,
-  214113 (2014), DOI: 10.1063/1.4880819.
-- K. Boguslawski et al., *J. Chem. Theory Comput.* **10**, 4873 (2014),
-  DOI: 10.1021/ct500759q.
-- K. Boguslawski et al., *J. Chem. Phys.* **140**, 214114 (2014),
-  DOI: 10.1063/1.4880820.
-- A. Marie, F. Kossoski, P.-F. Loos, *J. Chem. Phys.* **155**, 104105
-  (2021), DOI: 10.1063/5.0060698 (variational vs projected pCCD).

@@ -1,4 +1,4 @@
-"""Unit tests for the pygeminal core and APIG (pure NumPy/SciPy; no PySCF).
+"""Unit tests for the PyGeminal core and APIG (pure NumPy/SciPy; no PySCF).
 
 Run from the project root after ``pip install -e .``:
 
@@ -10,8 +10,8 @@ import unittest
 
 import numpy as np
 
-from pygeminal import APIG, PairHamiltonian, PairSpace, apig, apig_vector
-from pygeminal.core.rdm import (
+from PyGeminal import APIG, PairHamiltonian, PairSpace, apig, apig_vector
+from PyGeminal.core.rdm import (
     energy_from_pair_density,
     pair_density,
     rdm12_from_pair_density,

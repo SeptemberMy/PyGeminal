@@ -4,9 +4,9 @@ Water geometry (Angstrom, C2v), cc-pVDZ basis (spherical d functions, 24
 basis functions), RHF reference, one frozen core orbital (O 1s,
 ``ncore = 1``), 23 active orbitals and 8 active electrons (4 electron pairs).
 
-The example compares fixed RHF-orbital pCCD with variationally orbital-
+The example compares fixed-orbital pCCD with variationally orbital-
 optimized pCCD (vOO-pCCD), which corresponds to
-:class:`pygeminal.mcscf.PCCD_CASSCF` with ``ncore=1`` and ``frozen=1``
+:class:`PyGeminal.mcscf.PCCD_CASSCF` with ``ncore=1`` and ``frozen=1``
 (PySCF convention: orbital 0, the O 1s, is excluded from correlation and
 from orbital rotations).
 
@@ -19,9 +19,9 @@ or, after ``pip install -e .``:
 import numpy as np
 from pyscf import gto
 
-from pygeminal import PCCD, stable_rhf
-from pygeminal.mcscf import PCCD_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import PCCD, stable_rhf
+from PyGeminal.mcscf import PCCD_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 # Water geometry in Angstrom (H-O-H, C2v).
 ATOM = """
@@ -48,12 +48,12 @@ def main():
     print("Active space: ncore=%d  ncas=%d  nelecas=%d  (pairs=%d)"
           % (ncore, ncas, nelecas, nelecas // 2))
 
-    # Fixed RHF orbitals, frozen O 1s core.
+    # Fixed MOs, frozen O 1s core.
     with Timer() as t_fixed:
         pccd = PCCD.from_mf(
             mf, ncas=ncas, nelecas=nelecas, ncore=ncore, verbose=False
         ).run()
-    print("pCCD (fixed RHF MOs, frozen core): %.12f  |R|=%.2e  converged=%s  (%.3f s)"
+    print("pCCD (fixed MOs, frozen core): %.12f  |R|=%.2e  converged=%s  (%.3f s)"
           % (pccd.e_tot, pccd.optimality, pccd.converged, t_fixed.elapsed))
 
     # Orbital-optimized pCCD (vOO-pCCD).
@@ -71,7 +71,7 @@ def main():
     print("Orbital optimization lowering:    %.6e Ha"
           % (pccd.e_tot - e_oo))
 
-    # Final pCCD amplitudes from the last CASSCF macro-iteration.
+    # Final pCCD amplitudes from the last orbital-optimization macro-iteration.
     solver = mc.fcisolver.last_solver
     if solver is not None and solver.t is not None:
         print("Final amplitudes: shape=%s  max|t|=%.6f  norm=%.6f"

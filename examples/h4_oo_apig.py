@@ -2,16 +2,16 @@
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h2_apig.py          # fixed-orbital APIG
-    python examples/h4_oo_apig.py   # orbital optimization (OO)
+    python examples/h2_apig.py       # APIG (fixed MOs)
+    python examples/h4_oo_apig.py    # OO-APIG
 """
 
 import numpy as np
 from pyscf import gto
 
-from pygeminal import APIG, stable_rhf
-from pygeminal.mcscf import CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APIG, stable_rhf
+from PyGeminal.mcscf import CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -26,12 +26,12 @@ def main():
         mf = stable_rhf(mol)
     print("RHF energy: %.12f  (%.3f s)" % (mf.e_tot, t_rhf.elapsed))
 
-    # Fixed RHF MO basis: only the geminal coefficients C are optimized.
+    # Fixed MO basis: only the geminal coefficients C are optimized.
     with Timer() as t_fixed:
         fixed = APIG.from_mf(
             mf, ncas=4, nelecas=4, nstarts=4, seed=11, maxiter=1000, verbose=False
         ).run()
-    print("APIG (fixed RHF MOs): %.12f  (%.3f s)" % (fixed.e_tot, t_fixed.elapsed))
+    print("APIG (fixed MOs): %.12f  (%.3f s)" % (fixed.e_tot, t_fixed.elapsed))
 
     # Orbital optimization delegated to PySCF mc1step.CASSCF.
     with Timer() as t_oo:

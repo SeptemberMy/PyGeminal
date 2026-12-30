@@ -18,9 +18,9 @@ try:
 except Exception:  # pragma: no cover
     HAS_PYSCF = False
 
-from pygeminal import APIG, APSG, PairHamiltonian, PairSpace, pairci, stable_rhf
-from pygeminal.apsg import default_subspaces, normalize_subspaces
-from pygeminal.core.rdm import energy_from_pair_density, pair_density
+from PyGeminal import APIG, APSG, PairHamiltonian, PairSpace, pairci, stable_rhf
+from PyGeminal.apsg import default_subspaces, normalize_subspaces
+from PyGeminal.core.rdm import energy_from_pair_density, pair_density
 
 
 def _random_problem(norb, npair, seed=0):
@@ -175,7 +175,7 @@ class TestAPSGPySCF(unittest.TestCase):
         )
 
     def test_h4_apsg_mcscf(self):
-        from pygeminal.mcscf import APSG_CASCI, APSG_CASSCF
+        from PyGeminal.mcscf import APSG_CASCI, APSG_CASSCF
 
         mol = gto.M(
             atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -205,12 +205,12 @@ class TestAPSGPySCF(unittest.TestCase):
         self.assertLessEqual(e_mc, e_ci + 1e-6)
         self.assertLessEqual(e_mc, float(mf.e_tot) + 1e-6)
         print(
-            "\n[H4/STO-3G square APSG] E_RHF=%.10f  E_CASCI=%.10f  E_CASSCF=%.10f  lowering=%.3e"
+            "\n[H4/STO-3G square APSG] E_RHF=%.10f  E_APSG(fixed MOs)=%.10f  E_APSG=%.10f  lowering=%.3e"
             % (mf.e_tot, e_ci, e_mc, e_ci - e_mc)
         )
 
     def test_h2o_apsg_mcscf(self):
-        from pygeminal.mcscf import APSG_CASCI, APSG_CASSCF
+        from PyGeminal.mcscf import APSG_CASCI, APSG_CASSCF
 
         mol = gto.M(
             atom="O 0 0 0; H 0 0.757 0.586; H 0 -0.757 0.586",
@@ -249,7 +249,7 @@ class TestAPSGPySCF(unittest.TestCase):
         self.assertLess(e_mc, e_ci)
         self.assertLessEqual(e_mc, float(mf.e_tot) + 1e-6)
         print(
-            "\n[H2O/STO-3G APSG] E_RHF=%.10f  E_CASCI=%.10f  E_CASSCF=%.10f  lowering=%.3e  converged=%s"
+            "\n[H2O/STO-3G APSG] E_RHF=%.10f  E_APSG(fixed MOs)=%.10f  E_APSG=%.10f  lowering=%.3e  converged=%s"
             % (mf.e_tot, e_ci, e_mc, e_ci - e_mc, mc.converged)
         )
 

@@ -134,7 +134,7 @@ def build_fci_matrices(h1eff, h2eff, ecore, norb, nelec):
 
     Args:
         h1eff, h2eff, ecore: active-space integrals (chemists' notation ERIs,
-            see :func:`pygeminal.integrals.mo_space_integrals`).
+            see :func:`PyGeminal.integrals.mo_space_integrals`).
         norb: number of active orbitals.
         nelec: ``(n_alpha, n_beta)``.
 
@@ -311,7 +311,7 @@ def ci_from_det_strings(
 
     Args:
         h1eff, h2eff, ecore: active-space integrals (see
-            :func:`pygeminal.integrals.mo_space_integrals`).  Ignored when
+            :func:`PyGeminal.integrals.mo_space_integrals`).  Ignored when
             ``mats`` is given.
         norb, nelec: active orbitals and ``(n_alpha, n_beta)``.
         det_strings: iterable of determinant strings (see module docstring).

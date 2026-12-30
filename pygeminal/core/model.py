@@ -90,7 +90,7 @@ class GeminalMethod:
             "converged": self.converged,
         }
         if verbose:
-            print("[pygeminal] %s" % self.name)
+            print("[PyGeminal] %s" % self.name)
             print("  norb=%d  npair=%d  dim=%d" % (self.problem.norb, self.problem.npair, self.space.dim))
             print("  e_tot = %.12f  (ecore = %.12f)" % (self.e_tot, self.problem.ecore))
             print("  converged = %s" % self.converged)

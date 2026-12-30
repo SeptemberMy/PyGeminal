@@ -1,11 +1,17 @@
-"""Orbital optimization for APIG/APSG using PySCF's existing CASSCF/CASCI code.
+"""Orbital optimization for the geminal/pCCD/DOCI solvers via PySCF drivers.
 
-Following the approach of ``pyscf/doci/doci_mcscf.py``, the geminal solvers
-are exposed as FCI-like solvers (``APIGFCISolver`` / ``APSGFCISolver``) and
-plugged into PySCF's ``mc1step.CASSCF`` / ``casci.CASCI``.  All orbital
-optimization machinery (gradients, approximate Hessian, micro/macro
-iterations, canonicalization, chkfile) is PySCF's; this module only adapts
-the solvers to the minimal fcisolver interface expected by mcscf::
+The class names ``*_CASCI`` and ``*_CASSCF`` follow PySCF's driver naming
+(``casci.CASCI`` / ``mc1step.CASSCF``), not conventional CASCI/CASSCF
+wavefunctions: the active-space CI solver is replaced by the named method
+(APIG, DOCI, APSG, GVB-pp, SSG/RSSG, pCCD/AP1roG, VpCCD).  ``*_CASCI``
+performs a fixed-orbital calculation (no orbital optimization) while
+``*_CASSCF`` optimizes the orbitals.  For APSG, GVB-pp and SSG/RSSG, whose
+literature definition includes orbital optimization, the optimized result is
+labelled with the bare method name; for APIG, DOCI, pCCD/AP1roG and VpCCD it
+is labelled ``OO-<method>``.  All orbital-optimization machinery
+(gradients, approximate Hessian, micro/macro iterations, canonicalization,
+chkfile) is PySCF's; this module only adapts the solvers to the minimal
+fcisolver interface expected by mcscf::
 
     kernel(h1e, eri, norb, nelecas, ci0=None, ecore=0, **kwargs) -> (e, ci)
     make_rdm12(civec, norb, nelecas) -> (dm1, dm2)
@@ -14,7 +20,7 @@ the solvers to the minimal fcisolver interface expected by mcscf::
     spin_square(civec, norb, nelecas) -> (0.0, 0.0)
 
 The "ci vector" returned here is the normalized seniority-zero state vector
-(of length binom(norb, npair)).  During the CASSCF micro iterations the
+(of length binom(norb, npair)).  During the orbital-optimization micro iterations (PySCF CASSCF driver) the
 previously converged geminal coefficient matrix is reused as a warm start and
 only one start is used.
 """
@@ -63,9 +69,9 @@ def _npair_from_nelecas(nelecas) -> int:
 
 
 class APIGFCISolver:
-    """FCI-like adapter of :class:`pygeminal.APIG` for PySCF mcscf.
+    """FCI-like adapter of :class:`PyGeminal.APIG` for PySCF mcscf.
 
-    Extra keyword arguments are forwarded to :class:`pygeminal.APIG` (e.g.
+    Extra keyword arguments are forwarded to :class:`PyGeminal.APIG` (e.g.
     ``nstarts``, ``seed``, ``maxiter``, ``gtol``, ``c0``, ``apig_verbose``).
     """
 
@@ -150,7 +156,7 @@ class APIGFCISolver:
 
 
 class CASCI(casci.CASCI):
-    """PySCF CASCI with APIG as the active-space solver (fixed orbitals)."""
+    """Fixed-orbital APIG evaluated through PySCF's CASCI driver (wavefunction is APIG, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, **apig_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -158,7 +164,7 @@ class CASCI(casci.CASCI):
 
 
 class CASSCF(mc1step.CASSCF):
-    """Orbital-optimized APIG via PySCF's existing 1-step CASSCF driver."""
+    """Orbital-optimized APIG using PySCF's 1-step CASSCF driver (wavefunction is APIG, not a CASSCF wavefunction)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, frozen=None, **apig_kwargs):
         mc1step.CASSCF.__init__(self, mf_or_mol, ncas, nelecas, ncore, frozen)
@@ -167,14 +173,14 @@ class CASSCF(mc1step.CASSCF):
 
 
 class DOCIFCISolver:
-    """FCI-like adapter of exact seniority-zero DOCI (``pygeminal.pairci``).
+    """FCI-like adapter of exact seniority-zero DOCI (``PyGeminal.pairci``).
 
     The CI object is the DOCI state vector in the pair-space basis of
     dimension ``C(norb, npair)``.  The eigenproblem is solved by
-    :func:`pygeminal.pairci.solve` (PySCF's Davidson solver); the previous
+    :func:`PyGeminal.pairci.solve` (PySCF's Davidson solver); the previous
     eigenvector is reused as the Davidson initial guess between mcscf micro
     iterations.  Extra keyword arguments are forwarded to
-    :func:`pygeminal.pairci.solve` (e.g. ``tol``, ``max_cycle``,
+    :func:`PyGeminal.pairci.solve` (e.g. ``tol``, ``max_cycle``,
     ``max_space``, ``tol_residual``).
     """
 
@@ -253,7 +259,7 @@ class DOCIFCISolver:
 
 
 class DOCI_CASCI(casci.CASCI):
-    """PySCF CASCI with exact seniority-zero DOCI as the active-space solver."""
+    """Fixed-orbital DOCI evaluated through PySCF's CASCI driver (wavefunction is seniority-zero DOCI, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, **pairci_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -261,7 +267,7 @@ class DOCI_CASCI(casci.CASCI):
 
 
 class DOCI_CASSCF(mc1step.CASSCF):
-    """Orbital-optimized DOCI via PySCF's existing 1-step CASSCF driver."""
+    """Orbital-optimized DOCI using PySCF's 1-step CASSCF driver (wavefunction is seniority-zero DOCI, not CASSCF)."""
 
     def __init__(
         self,
@@ -278,7 +284,7 @@ class DOCI_CASSCF(mc1step.CASSCF):
 
 
 class APSGFCISolver:
-    """FCI-like adapter of :class:`pygeminal.APSG` for PySCF mcscf.
+    """FCI-like adapter of :class:`PyGeminal.APSG` for PySCF mcscf.
 
     The opaque CI object passed around by PySCF is the APSG coefficient
     matrix C of shape (norb, npair) (block-sparse with respect to the fixed
@@ -365,7 +371,7 @@ class APSGFCISolver:
 
 
 class APSG_CASCI(casci.CASCI):
-    """PySCF CASCI with APSG as the active-space solver (fixed orbitals)."""
+    """Fixed-orbital APSG evaluated through PySCF's CASCI driver (wavefunction is APSG, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, subspaces=None, **apsg_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -373,7 +379,7 @@ class APSG_CASCI(casci.CASCI):
 
 
 class APSG_CASSCF(mc1step.CASSCF):
-    """Orbital-optimized APSG via PySCF's existing 1-step CASSCF driver."""
+    """Orbital-optimized APSG using PySCF's 1-step CASSCF driver (wavefunction is APSG, not a CASSCF wavefunction)."""
 
     def __init__(
         self,
@@ -391,14 +397,14 @@ class APSG_CASSCF(mc1step.CASSCF):
 
 
 class GVBPPFCISolver(APSGFCISolver):
-    """FCI-like adapter of :class:`pygeminal.GVBPP` for PySCF mcscf."""
+    """FCI-like adapter of :class:`PyGeminal.GVBPP` for PySCF mcscf."""
 
     _solver_cls = GVBPP
     _normalize_subspaces = staticmethod(normalize_gvb_subspaces)
 
 
 class GVBPP_CASCI(casci.CASCI):
-    """PySCF CASCI with GVB-pp as the active-space solver (fixed orbitals)."""
+    """Fixed-orbital GVB-pp evaluated through PySCF's CASCI driver (wavefunction is GVB-pp, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, subspaces=None, **gvb_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -406,7 +412,7 @@ class GVBPP_CASCI(casci.CASCI):
 
 
 class GVBPP_CASSCF(mc1step.CASSCF):
-    """Orbital-optimized GVB-pp via PySCF's existing 1-step CASSCF driver."""
+    """Orbital-optimized GVB-pp using PySCF's 1-step CASSCF driver (wavefunction is GVB-pp, not a CASSCF wavefunction)."""
 
     def __init__(
         self,
@@ -424,14 +430,14 @@ class GVBPP_CASSCF(mc1step.CASSCF):
 
 
 class SSGFCISolver(APSGFCISolver):
-    """FCI-like adapter of :class:`pygeminal.SSG` for PySCF mcscf/CASCI."""
+    """FCI-like adapter of :class:`PyGeminal.SSG` for PySCF mcscf/CASCI."""
 
     _solver_cls = SSG
     _normalize_subspaces = staticmethod(normalize_subspaces)
 
 
 class SSG_CASCI(casci.CASCI):
-    """PySCF CASCI with RSSG as the active-space solver (fixed orbitals)."""
+    """Fixed-orbital RSSG/SSG evaluated through PySCF's CASCI driver (wavefunction is RSSG/SSG, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, subspaces=None, **ssg_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -440,15 +446,16 @@ class SSG_CASCI(casci.CASCI):
 
 
 class SSG_CASSCF(mc1step.CASSCF):
-    """Orbital-optimized RSSG via PySCF CASSCF + variational subspace moves.
+    """Orbital-optimized RSSG/SSG using PySCF's 1-step CASSCF driver and subspace moves.
 
-    The inner PySCF 1-step CASSCF driver optimizes the orbitals for a fixed
-    geminal subspace partition (using ``SSGFCISolver`` with
-    ``optimize_subspaces=False``).  After each CASSCF run, a fixed-orbital SSG
-    subspace search at the optimized MOs tries single-orbital moves between
-    geminals; if a move lowers the energy, the partition is updated and
-    CASSCF is restarted from the previous MOs until no subspace move improves
-    the energy.
+    The wavefunction is RSSG/SSG, not a CASSCF wavefunction.  The inner PySCF
+    1-step CASSCF driver optimizes the orbitals for a fixed geminal subspace
+    partition (using ``SSGFCISolver`` with ``optimize_subspaces=False``).
+    After each orbital-optimization run, a fixed-orbital SSG subspace search
+    at the optimized MOs tries single-orbital moves between geminals; if a
+    move lowers the energy, the partition is updated and the orbital
+    optimization is restarted from the previous MOs until no subspace move
+    improves the energy.
     """
 
     def __init__(
@@ -549,7 +556,7 @@ class SSG_CASSCF(mc1step.CASSCF):
 
 
 class PCCDFCISolver:
-    """FCI-like adapter of projected pCCD (:class:`pygeminal.pccd.PCCD`).
+    """FCI-like adapter of projected pCCD (:class:`PyGeminal.pccd.PCCD`).
 
     The CI vector stores the amplitudes and the Lagrange multipliers as a
     flattened array [t.ravel(), lambda.ravel()].  ``make_rdm12`` returns the
@@ -689,7 +696,7 @@ class PCCDFCISolver:
 
 
 class PCCD_CASCI(casci.CASCI):
-    """PySCF CASCI with projected pCCD as the active-space solver (fixed orbitals)."""
+    """Fixed-orbital projected pCCD evaluated through PySCF's CASCI driver (wavefunction is pCCD/AP1roG, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, occ_orbitals=None, **pccd_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -702,8 +709,10 @@ class PCCD_CASCI(casci.CASCI):
 class PCCD_CASSCF(mc1step.CASSCF):
     """Variational orbital-optimized projected pCCD (vOO-pCCD).
 
-    The orbital rotations are optimized with PySCF's 1-step CASSCF machinery
-    using the effective (relaxed) pCCD densities from :class:`PCCDFCISolver`.
+    The wavefunction is projected pCCD/AP1roG, not a CASSCF wavefunction.
+    The orbital rotations are optimized with PySCF's 1-step CASSCF driver
+    machinery using the effective (relaxed) pCCD densities from
+    :class:`PCCDFCISolver`.
     """
 
     def __init__(
@@ -725,7 +734,7 @@ class PCCD_CASSCF(mc1step.CASSCF):
 
 
 class VPCCDFCISolver:
-    """FCI-like adapter of variational pCCD (:class:`pygeminal.pccd.VPCCD`).
+    """FCI-like adapter of variational pCCD (:class:`PyGeminal.pccd.VPCCD`).
 
     The CI object is the normalized seniority-zero state vector in the pair
     space (as for APIG); ``make_rdm12`` returns the physical RDMs of this
@@ -807,7 +816,7 @@ class VPCCDFCISolver:
 
 
 class VPCCD_CASCI(casci.CASCI):
-    """PySCF CASCI with variational pCCD as the active-space solver."""
+    """Fixed-orbital variational pCCD evaluated through PySCF's CASCI driver (wavefunction is VpCCD, not full CASCI)."""
 
     def __init__(self, mf_or_mol, ncas, nelecas, ncore=None, occ_orbitals=None, **vpccd_kwargs):
         casci.CASCI.__init__(self, mf_or_mol, ncas, nelecas, ncore)
@@ -818,7 +827,7 @@ class VPCCD_CASCI(casci.CASCI):
 
 
 class VPCCD_CASSCF(mc1step.CASSCF):
-    """Orbital-optimized variational pCCD (VpCCD) via PySCF's CASSCF driver."""
+    """Orbital-optimized VpCCD using PySCF's 1-step CASSCF driver (wavefunction is VpCCD, not CASSCF)."""
 
     def __init__(
         self,

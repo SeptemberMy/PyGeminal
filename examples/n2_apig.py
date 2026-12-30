@@ -1,4 +1,4 @@
-"""N2/6-31G example: compare APIG and DOCI (fixed RHF orbitals).
+"""N2/6-31G example: compare APIG and DOCI (fixed MOs).
 
 N2 with a 2.0 Angstrom bond, 6-31G basis, 18 spatial orbitals and 14
 electrons (7 electron pairs, so the seniority-zero space has dimension
@@ -12,7 +12,7 @@ Notes:
     * ``symmetry=True`` fixes the orientation of degenerate pi orbitals.
       Without it, rotations within the degenerate pi subspace change the
       fixed-orbital DOCI/APIG basis and therefore their energies.
-    * Plain RHF is used here; ``pygeminal.stable_rhf`` can converge to a
+    * Plain RHF is used here; ``PyGeminal.stable_rhf`` can converge to a
       different (symmetry-broken) RHF stationary point for this stretched
       geometry.
 """
@@ -20,9 +20,9 @@ Notes:
 import numpy as np
 from pyscf import gto, scf
 
-from pygeminal import APIG, PairSpace, pairci
-from pygeminal.integrals import active_space_integrals
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APIG, PairSpace, pairci
+from PyGeminal.integrals import active_space_integrals
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -53,7 +53,7 @@ def main():
         e_doci, vec_doci, conv_doci = pairci.solve(
             problem, tol=1e-10, max_cycle=300
         )
-    print("DOCI (fixed RHF MOs): %.12f  converged=%s  (%.3f s)"
+    print("DOCI (fixed MOs): %.12f  converged=%s  (%.3f s)"
           % (e_doci, conv_doci, t_doci.elapsed))
 
     # Variational APIG in the same active space / MO basis.
@@ -68,7 +68,7 @@ def main():
             verbose=True,
         ).run()
     solver.analyze()
-    print("APIG (fixed RHF MOs): %.12f  (%.3f s)" % (solver.e_tot, t_apig.elapsed))
+    print("APIG (fixed MOs): %.12f  (%.3f s)" % (solver.e_tot, t_apig.elapsed))
     print("APIG converged: %s  |grad_C|=%.3e" % (solver.converged, solver.optimality))
     print("APIG - DOCI = %.3e Ha" % (solver.e_tot - e_doci))
     print("natural orbital occupations (2 n_p):")

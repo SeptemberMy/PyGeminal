@@ -308,7 +308,7 @@ class APSG(GeminalMethod):
         self.vec = None
         if self.verbose:
             print(
-                "[pygeminal] %s converged=%s  e=%0.12f  |res|=%.2e  cycles=%d"
+                "[PyGeminal] %s converged=%s  e=%0.12f  |res|=%.2e  cycles=%d"
                 % (self.name, self.converged, self.e_tot, self.optimality, self.n_cycle)
             )
         return self
@@ -344,7 +344,7 @@ class APSG(GeminalMethod):
             "converged": self.converged,
         }
         if verbose:
-            print("[pygeminal] %s" % self.name)
+            print("[PyGeminal] %s" % self.name)
             print(
                 "  norb=%d  npair=%d  e_tot=%.12f  (ecore=%.12f)"
                 % (self.problem.norb, self.problem.npair, self.e_tot, self.problem.ecore)
@@ -383,7 +383,7 @@ def kernel(
     if isinstance(nelec, (tuple, list)):
         na, nb = nelec
         if na != nb:
-            raise NotImplementedError("pygeminal APSG currently supports closed-shell singlets only")
+            raise NotImplementedError("PyGeminal APSG currently supports closed-shell singlets only")
         nelec = na + nb
     nelec = int(nelec)
     if nelec % 2 != 0:

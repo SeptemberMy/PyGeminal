@@ -1,4 +1,4 @@
-# Determinant-string CI (`pygeminal.detsrtingci`)
+# Determinant-string CI (`PyGeminal.detsrtingci`)
 
 Tools for CI in a subspace spanned by a user-supplied list of determinant
 strings.
@@ -51,13 +51,13 @@ closed-shell determinant string is `111100000000`.
 
 ```python
 from pyscf import gto
-from pygeminal import (
+from PyGeminal import (
     ci_from_det_strings,
     determinant_energy,
     enumerate_det_strings,
     stable_rhf,
 )
-from pygeminal.integrals import mo_space_integrals
+from PyGeminal.integrals import mo_space_integrals
 
 mol = gto.M(atom="H 0 0 0; H 0 0 0.74", basis="sto-3g", verbose=0)
 mf = stable_rhf(mol)

@@ -6,7 +6,7 @@ Run from the project root after ``pip install -e .``:
 
 For each system the script builds the seniority-zero Hamiltonian in the
 canonical RHF MO basis, optimizes APIG, and diagonalizes the full pair-space
-Hamiltonian (DOCI) with PySCF's Davidson solver (``pygeminal.pairci``).  The
+Hamiltonian (DOCI) with PySCF's Davidson solver (``PyGeminal.pairci``).  The
 gap E_APIG - E_DOCI is the model error of APIG.
 """
 
@@ -14,7 +14,7 @@ import numpy as np
 
 from pyscf import gto
 
-from pygeminal import APIG, PairSpace, pairci, stable_rhf
+from PyGeminal import APIG, PairSpace, pairci, stable_rhf
 
 
 SYSTEMS = [

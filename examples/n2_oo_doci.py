@@ -7,18 +7,18 @@ Run from the project root after ``pip install -e .``:
 
     python examples/n2_oo_doci.py
 
-Here DOCI is solved with ``pygeminal.pairci`` (PySCF's Davidson eigensolver)
+Here DOCI is solved with ``PyGeminal.pairci`` (PySCF's Davidson eigensolver)
 and orbital optimization reuses PySCF's ``mc1step.CASSCF`` driver through
-``pygeminal.mcscf.DOCI_CASSCF``.
+``PyGeminal.mcscf.DOCI_CASSCF``.
 """
 
 import numpy as np
 from pyscf import gto, scf
 
-from pygeminal import pairci
-from pygeminal.integrals import active_space_integrals
-from pygeminal.mcscf import DOCI_CASCI, DOCI_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import pairci
+from PyGeminal.integrals import active_space_integrals
+from PyGeminal.mcscf import DOCI_CASCI, DOCI_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -42,15 +42,15 @@ def main():
         e_doci, vec_doci, conv_doci = pairci.solve(
             problem, tol=1e-10, max_cycle=300
         )
-    print("DOCI (fixed RHF MOs, pairci): %.12f  converged=%s  (%.3f s)"
+    print("DOCI (fixed MOs, pairci): %.12f  converged=%s  (%.3f s)"
           % (e_doci, conv_doci, t_doci.elapsed))
 
-    # Fixed-orbital DOCI via the CASCI wrapper.
+    # Fixed-orbital DOCI through the fixed-orbital wrapper.
     with Timer() as t_casci:
         mc_ci = DOCI_CASCI(mf, ncas=ncas, nelecas=nelecas, tol=1e-10, max_cycle=300)
         mc_ci.verbose = 0
         e_casci = mc_ci.kernel()[0]
-    print("DOCI_CASCI (fixed RHF MOs): %.12f  (%.3f s)" % (e_casci, t_casci.elapsed))
+    print("DOCI (fixed MOs, wrapper): %.12f  (%.3f s)" % (e_casci, t_casci.elapsed))
 
     # Orbital-optimized DOCI via PySCF's mc1step.CASSCF driver.
     with Timer() as t_oo:

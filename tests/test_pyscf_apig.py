@@ -1,4 +1,4 @@
-"""PySCF integration tests for pygeminal.APIG (small molecules).
+"""PySCF integration tests for PyGeminal.APIG (small molecules).
 
 Run from the project root after ``pip install -e .``:
 
@@ -19,7 +19,7 @@ try:
 except Exception:  # pragma: no cover
     HAS_PYSCF = False
 
-from pygeminal import APIG, PairHamiltonian, PairSpace, pairci, stable_rhf
+from PyGeminal import APIG, PairHamiltonian, PairSpace, pairci, stable_rhf
 
 
 def exact_pair_ground_state(problem, space=None):

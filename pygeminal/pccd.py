@@ -22,9 +22,12 @@ where Phi_i^a = P_a^dagger P_i Phi_0.  The pCCD energy
     E = E_core + H_diag(Phi_0) + sum_{i,a} t_i^a K_{a i}
 
 is therefore not variational with respect to the amplitudes (the same as
-in coupled-cluster theory).  A variational alternative, which minimizes the
-Rayleigh quotient of the same wavefunction with respect to both amplitudes
-and orbitals (VpCCD), is provided by :class:`VPCCD` for comparison.
+in coupled-cluster theory).  The variational alternative, VpCCD (variational
+pCCD; A. Marie, F. Kossoski, P.-F. Loos, J. Chem. Phys. 155, 104105 (2021),
+DOI: 10.1063/5.0060698), minimizes the Rayleigh quotient of the same
+wavefunction with respect to the amplitudes and is provided by :class:`VPCCD`
+for comparison.  In that paper the projected variant is called traditional
+pCCD (TpCCD).
 
 For orbital optimization of the standard projected pCCD (vOO-pCCD) the
 amplitude response is removed with Lagrange multipliers lambda_i^a.  The
@@ -42,6 +45,8 @@ References:
     (2014), DOI: 10.1063/1.4880819.
     K. Boguslawski et al., J. Chem. Theory Comput. 10, 4873 (2014),
     DOI: 10.1021/ct500759q (nonvariational orbital optimization of AP1roG).
+    A. Marie, F. Kossoski, P.-F. Loos, J. Chem. Phys. 155, 104105 (2021),
+    DOI: 10.1063/5.0060698 (variational pCCD, VpCCD, vs traditional pCCD).
 """
 
 from __future__ import annotations
@@ -816,7 +821,7 @@ class PCCD:
 
         if self.verbose:
             print(
-                "[pygeminal] %s converged=%s  e=%0.12f  |R|=%.2e  cycles=%d"
+                "[PyGeminal] %s converged=%s  e=%0.12f  |R|=%.2e  cycles=%d"
                 % (self.name, self.converged, self.e_tot, self.optimality, self.n_cycle)
             )
         return self
@@ -880,7 +885,7 @@ class PCCD:
         if self.dm1 is not None:
             info["trace_rdm1"] = float(np.trace(self.dm1))
         if verbose:
-            print("[pygeminal] %s" % self.name)
+            print("[PyGeminal] %s" % self.name)
             print(
                 "  norb=%d  npair=%d  e_tot=%.12f  (ecore=%.12f)"
                 % (self.norb, self.npair, self.e_tot, self.problem.ecore)
@@ -904,13 +909,15 @@ class PCCD:
 # variational pCCD (VpCCD) for comparison
 # ----------------------------------------------------------------------
 class VPCCD(GeminalMethod):
-    """Variational pCCD (Rayleigh-Ritz minimization of the AP1roG state).
+    """Variational pCCD (VpCCD).
 
-    This differs from the standard projected pCCD of :class:`PCCD`: the
-    amplitudes are obtained by minimizing the Rayleigh quotient
-    <Psi H Psi>/<Psi Psi> and the density matrices are physical RDMs.
-    Because the full seniority-zero vector is expanded, intended for small
-    active spaces only.
+    VpCCD minimizes the Rayleigh quotient <Psi H Psi>/<Psi Psi> of the
+    AP1roG wavefunction with respect to the amplitudes (A. Marie,
+    F. Kossoski, P.-F. Loos, J. Chem. Phys. 155, 104105 (2021),
+    DOI: 10.1063/5.0060698).  This differs from the standard projected pCCD
+    of :class:`PCCD`: the amplitudes are variational and the density matrices
+    are physical RDMs.  Because the full seniority-zero vector is expanded,
+    intended for small active spaces only.
     """
 
     name = "VpCCD"
@@ -1039,7 +1046,7 @@ class VPCCD(GeminalMethod):
         self._set_state(vec, float(e_tot))
         if self.verbose:
             print(
-                "[pygeminal] %s converged=%s  e=%0.12f  |grad|=%.2e  nfev=%s"
+                "[PyGeminal] %s converged=%s  e=%0.12f  |grad|=%.2e  nfev=%s"
                 % (
                     self.name,
                     self.converged,

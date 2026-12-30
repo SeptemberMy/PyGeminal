@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from pyscf import gto
 
-from pygeminal import (
+from PyGeminal import (
     ab_to_det_string,
     build_fci_matrices,
     ci_from_det_strings,
@@ -21,9 +21,9 @@ from pygeminal import (
     load_det_strings,
     stable_rhf,
 )
-from pygeminal.detsrtingci import report_ci
-from pygeminal.integrals import mo_space_integrals
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal.detsrtingci import report_ci
+from PyGeminal.integrals import mo_space_integrals
+from PyGeminal.runtime import Timer, configure_runtime
 
 # Geometry in Angstrom.
 H2_DIMER_GEOM = [
@@ -68,7 +68,7 @@ def main():
 
     print("[pyscf] E_SCF       = %.12f  (RHF %.3f s)" % (mf.e_tot, t_rhf.elapsed))
     print("[pyscf] E(HF det)   = %.12f  (%s)" % (e_hf_det, hf_det))
-    print("[pyscf] CASCI       = %.12f  (integrals %.3f s, CI %.3f s)"
+    print("[pyscf] E_CI(dets)  = %.12f  (integrals %.3f s, CI %.3f s)"
           % (np.linalg.eigvalsh(H)[0], t_int.elapsed, t_ci.elapsed))
     print("[pyscf] Enuc+core   = %.12f" % ecore)
     report_ci(res, title="PySCF cc-pVDZ")

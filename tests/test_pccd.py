@@ -1,4 +1,4 @@
-"""Tests for pCCD / AP1roG (pygeminal.pccd) and its variational variant VpCCD.
+"""Tests for pCCD / AP1roG (PyGeminal.pccd) and its variational variant VpCCD.
 
 Run from the project root after ``pip install -e .``:
 
@@ -21,11 +21,11 @@ try:
 except Exception:  # pragma: no cover
     HAS_PYSCF = False
 
-from pygeminal import APIG, PCCD, VPCCD, PairSpace, stable_rhf
-from pygeminal.apig import apig_vector
-from pygeminal.core.hamiltonian import PairHamiltonian
-from pygeminal.core.pairspace import swap_transitions
-from pygeminal.pccd import (
+from PyGeminal import APIG, PCCD, VPCCD, PairSpace, stable_rhf
+from PyGeminal.apig import apig_vector
+from PyGeminal.core.hamiltonian import PairHamiltonian
+from PyGeminal.core.pairspace import swap_transitions
+from PyGeminal.pccd import (
     amplitudes_to_coeffs,
     dense_jacobian,
     effective_densities,
@@ -317,7 +317,7 @@ class TestPCCDCore(unittest.TestCase):
 @unittest.skipUnless(HAS_PYSCF, "PySCF is required for tests.test_pccd")
 class TestPCCDPySCF(unittest.TestCase):
     def test_h2_sto3g_fixed_and_orbital_optimization(self):
-        from pygeminal.mcscf import PCCD_CASSCF, VPCCD_CASSCF
+        from PyGeminal.mcscf import PCCD_CASSCF, VPCCD_CASSCF
 
         mol = gto.M(atom="H 0 0 0; H 0 0 1.4", basis="sto-3g", verbose=0)
         mf = stable_rhf(mol)
@@ -349,8 +349,8 @@ class TestPCCDPySCF(unittest.TestCase):
         self.assertTrue(mc_v.converged)
         self.assertAlmostEqual(e_mc_v, e_fci, places=7)
         print(
-            "\n[H2/STO-3G] E_FCI=%.10f  pCCD=%.10f  VpCCD=%.10f  "
-            "pCCD-CASSCF=%.10f  VpCCD-CASSCF=%.10f"
+            "\n[H2/STO-3G] E_FCI=%.10f  pCCD(fixed MOs)=%.10f  "
+            "VpCCD(fixed MOs)=%.10f  OO-pCCD=%.10f  OO-VpCCD=%.10f"
             % (e_fci, pccd.e_tot, vpccd.e_tot, e_mc, e_mc_v)
         )
 
@@ -364,9 +364,9 @@ class TestPCCDPySCF(unittest.TestCase):
         self.assertTrue(pccd.converged)
         self.assertAlmostEqual(pccd.e_tot, e_fci, places=7)
 
-    def test_h4_sto3g_casscf_comparison(self):
-        from pygeminal import pairci
-        from pygeminal.mcscf import PCCD_CASSCF, VPCCD_CASSCF
+    def test_h4_sto3g_orbital_optimization_comparison(self):
+        from PyGeminal import pairci
+        from PyGeminal.mcscf import PCCD_CASSCF, VPCCD_CASSCF
 
         mol = gto.M(
             atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -401,8 +401,8 @@ class TestPCCDPySCF(unittest.TestCase):
         self.assertTrue(mc_v.converged)
         self.assertLessEqual(e_mc_v, vpccd.e_tot + 1e-5)
         print(
-            "\n[H4/STO-3G square] RHF=%.10f  DOCI=%.10f  pCCD(fixed)=%.10f  "
-            "VpCCD(fixed)=%.10f  pCCD-CASSCF=%.10f  VpCCD-CASSCF=%.10f"
+            "\n[H4/STO-3G square] RHF=%.10f  DOCI=%.10f  pCCD(fixed MOs)=%.10f  "
+            "VpCCD(fixed MOs)=%.10f  OO-pCCD=%.10f  OO-VpCCD=%.10f"
             % (mf.e_tot, e_doci, pccd.e_tot, vpccd.e_tot, e_mc, e_mc_v)
         )
 

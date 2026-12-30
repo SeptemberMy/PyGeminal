@@ -8,8 +8,8 @@ Run from the project root after ``pip install -e .``:
 import numpy as np
 from pyscf import gto
 
-from pygeminal import APIG, stable_rhf
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APIG, stable_rhf
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():

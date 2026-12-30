@@ -67,7 +67,7 @@ class SSG(APSG):
     """Spin-restricted strongly orthogonal geminals with variational subspaces.
 
     Inherits the geminal SCF solver, density/RDM construction, ``from_mf`` and
-    ``make_vec`` from :class:`pygeminal.APSG`.  The SSG-specific part is the
+    ``make_vec`` from :class:`PyGeminal.APSG`.  The SSG-specific part is the
     greedy optimization of the subspace partition (single-orbital moves) at
     fixed orbitals.
 
@@ -202,7 +202,7 @@ class SSG(APSG):
         self.vec = None
         if self.verbose:
             print(
-                "[pygeminal] %s converged=%s  e=%0.12f  |res|=%.2e  scf_cycles=%d  subspace_moves=%d"
+                "[PyGeminal] %s converged=%s  e=%0.12f  |res|=%.2e  scf_cycles=%d  subspace_moves=%d"
                 % (
                     self.name,
                     self.converged,
@@ -250,7 +250,7 @@ def kernel(
     if isinstance(nelec, (tuple, list)):
         na, nb = nelec
         if na != nb:
-            raise NotImplementedError("pygeminal RSSG supports closed-shell singlets only")
+            raise NotImplementedError("PyGeminal RSSG supports closed-shell singlets only")
         nelec = na + nb
     nelec = int(nelec)
     if nelec % 2 != 0:

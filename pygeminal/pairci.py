@@ -87,7 +87,7 @@ def kernel(h1e, eri, norb: int, nelec, ecore: float = 0.0, **kwargs):
     """DOCI-like entry point returning ``(e_tot, vec)`` in the pair-space basis.
 
     Integrals use the same chemists'-notation convention as
-    :func:`pygeminal.apig.kernel`.
+    :func:`PyGeminal.apig.kernel`.
     """
     if isinstance(nelec, (tuple, list)):
         na, nb = nelec

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pygeminal import (
+from PyGeminal import (
     ab_to_det_string,
     build_fci_matrices,
     ci_from_det_strings,
@@ -30,9 +30,9 @@ from pygeminal import (
     load_gamess_system,
     read_gamess_dat,
 )
-from pygeminal.detsrtingci import report_ci
-from pygeminal.integrals import mo_space_integrals
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal.detsrtingci import report_ci
+from PyGeminal.integrals import mo_space_integrals
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main(argv=None):
@@ -108,7 +108,7 @@ def main(argv=None):
         "[gamess] E(HF det)   = %.12f"
         % determinant_energy(hf_det, h1, h2, ecore, norb, nelec)
     )
-    print("[gamess] CASCI       = %.12f  (integrals %.3f s, CI %.3f s)"
+    print("[gamess] E_CI(dets)  = %.12f  (integrals %.3f s, CI %.3f s)"
           % (np.linalg.eigvalsh(H)[0], t_int.elapsed, t_ci.elapsed))
     print("[gamess] Enuc+core   = %.12f" % ecore)
     report_ci(res, title="GAMESS %s" % args.dat)

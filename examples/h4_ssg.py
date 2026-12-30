@@ -2,16 +2,16 @@
 
 Run from the project root (after ``pip install -e .``):
 
-    python examples/h4_oo_ssg.py
+    python examples/h4_ssg.py
 """
 
 import numpy as np
 from pyscf import gto
 
-from pygeminal import APSG, SSG, stable_rhf
-from pygeminal.apsg import default_subspaces
-from pygeminal.mcscf import SSG_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import APSG, SSG, stable_rhf
+from PyGeminal.apsg import default_subspaces
+from PyGeminal.mcscf import SSG_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 def main():
@@ -29,13 +29,13 @@ def main():
 
     with Timer() as t_apsg:
         apsg = APSG.from_mf(mf, ncas=4, nelecas=4, subspaces=subs, verbose=False).run()
-    print("APSG (fixed partition %s): %.12f  (%.3f s)"
+    print("APSG (fixed MOs, partition %s): %.12f  (%.3f s)"
           % (apsg.subspaces, apsg.e_tot, t_apsg.elapsed))
 
     with Timer() as t_ssg:
         ssg = SSG.from_mf(mf, ncas=4, nelecas=4, subspaces=subs, verbose=False).run()
     print(
-        "SSG (fixed orbitals): %.12f  final subspaces=%s  moves=%d  (%.3f s)"
+        "SSG (fixed MOs): %.12f  final subspaces=%s  moves=%d  (%.3f s)"
         % (ssg.e_tot, ssg.subspaces, len(ssg.move_history), t_ssg.elapsed)
     )
     for rec in ssg.move_history:
@@ -66,7 +66,7 @@ def main():
         mc.conv_tol = 1e-7
         e_tot = mc.kernel()[0]
     print(
-        "OO-SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s  (%.3f s)"
+        "SSG: %.12f  converged=%s  subspace_converged=%s  final subspaces=%s  (%.3f s)"
         % (e_tot, mc.converged, mc.subspace_converged, mc.fcisolver.subspaces,
            t_oo.elapsed)
     )

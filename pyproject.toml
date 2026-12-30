@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pygeminal"
+name = "PyGeminal"
 version = "0.1.0"
 description = "Geminal-based electronic structure methods with PySCF"
 readme = "README.md"
@@ -13,7 +13,7 @@ dependencies = ["numpy", "scipy"]
 [project.optional-dependencies]
 docs = ["sphinx", "sphinx-rtd-theme", "myst-parser"]
 
-# Package layout: the importable package is ./pygeminal, alongside tests/,
+# Package layout: the importable package is ./PyGeminal, alongside tests/,
 # examples/ and docs/ in the project root.
 [tool.setuptools]
-packages = ["pygeminal", "pygeminal.core"]
+packages = ["PyGeminal", "PyGeminal.core"]

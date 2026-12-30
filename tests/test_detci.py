@@ -1,4 +1,4 @@
-"""Unit tests for determinant-string CI tools (``pygeminal.detsrtingci``).
+"""Unit tests for determinant-string CI tools (``PyGeminal.detsrtingci``).
 
 Run from the project root after ``pip install -e .``:
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pygeminal import (
+from PyGeminal import (
     ab_to_det_string,
     build_fci_matrices,
     ci_from_det_strings,
@@ -20,8 +20,8 @@ from pygeminal import (
     determinant_energy,
     load_det_strings,
 )
-from pygeminal.detsrtingci import occ_string_to_det, spin_adapted_csfs
-from pygeminal.integrals import mo_space_integrals
+from PyGeminal.detsrtingci import occ_string_to_det, spin_adapted_csfs
+from PyGeminal.integrals import mo_space_integrals
 
 try:
     from pyscf import fci, gto, scf

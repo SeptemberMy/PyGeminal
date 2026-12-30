@@ -18,9 +18,9 @@ try:
 except Exception:  # pragma: no cover
     HAS_PYSCF = False
 
-from pygeminal import APIG, APSG, SSG, PairHamiltonian, PairSpace, stable_rhf
-from pygeminal.apsg import default_subspaces
-from pygeminal.ssg import (
+from PyGeminal import APIG, APSG, SSG, PairHamiltonian, PairSpace, stable_rhf
+from PyGeminal.apsg import default_subspaces
+from PyGeminal.ssg import (
     iter_single_orbital_moves,
     normalize_ssg_subspaces,
     partition_key,
@@ -166,8 +166,8 @@ class TestSSGPySCF(unittest.TestCase):
         self.assertAlmostEqual(ssg.e_tot, float(e_fci), places=7)
         print("\n[H2/STO-3G SSG] E_RHF=%.10f  E_SSG=%.10f" % (mf.e_tot, ssg.e_tot))
 
-    def test_h4_sto3g_ssg_fixed_and_casci(self):
-        from pygeminal.mcscf import SSG_CASCI
+    def test_h4_sto3g_ssg_fixed_and_wrapper(self):
+        from PyGeminal.mcscf import SSG_CASCI
 
         mol = gto.M(
             atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -191,12 +191,13 @@ class TestSSGPySCF(unittest.TestCase):
         e_ci = mc_ci.kernel()[0]
         self.assertAlmostEqual(e_ci, ssg.e_tot, places=6)
         print(
-            "\n[H4/STO-3G square SSG] E_RHF=%.10f  E_APSG=%.10f  E_SSG=%.10f  E_CASCI=%.10f  moves=%d"
+            "\n[H4/STO-3G square SSG] E_RHF=%.10f  E_APSG(fixed MOs)=%.10f  "
+            "E_SSG(fixed MOs)=%.10f  E_SSG(fixed MOs, wrapper)=%.10f  moves=%d"
             % (mf.e_tot, apsg.e_tot, ssg.e_tot, e_ci, len(ssg.move_history))
         )
 
-    def test_h4_ssg_casscf(self):
-        from pygeminal.mcscf import SSG_CASSCF
+    def test_h4_ssg_orbital_optimization(self):
+        from PyGeminal.mcscf import SSG_CASSCF
 
         mol = gto.M(
             atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -227,12 +228,12 @@ class TestSSGPySCF(unittest.TestCase):
             partition_key(((0, 3), (1, 2))),
         )
         print(
-            "\n[H4/STO-3G square SSG-CASSCF] E=%.10f  converged=%s  subspace_moves=%d"
+            "\n[H4/STO-3G square] SSG: E=%.10f  converged=%s  subspace_moves=%d"
             % (e, mc.converged, len(mc.subspace_history))
         )
 
-    def test_h2o_sto3g_ssg_fixed_and_casci(self):
-        from pygeminal.mcscf import SSG_CASCI
+    def test_h2o_sto3g_ssg_fixed_and_wrapper(self):
+        from PyGeminal.mcscf import SSG_CASCI
 
         mol = gto.M(
             atom="O 0 0 0; H 0 0.757 0.586; H 0 -0.757 0.586",
@@ -257,12 +258,13 @@ class TestSSGPySCF(unittest.TestCase):
             partition_key(mc_ci.fcisolver.subspaces), partition_key(ssg.subspaces)
         )
         print(
-            "\n[H2O/STO-3G SSG] E_RHF=%.10f  E_APSG=%.10f  E_SSG=%.10f  E_CASCI=%.10f  moves=%d"
+            "\n[H2O/STO-3G SSG] E_RHF=%.10f  E_APSG(fixed MOs)=%.10f  "
+            "E_SSG(fixed MOs)=%.10f  E_SSG(fixed MOs, wrapper)=%.10f  moves=%d"
             % (mf.e_tot, apsg.e_tot, ssg.e_tot, e_ci, len(ssg.move_history))
         )
 
-    def test_h2o_ssg_casscf(self):
-        from pygeminal.mcscf import APSG_CASSCF, SSG_CASSCF
+    def test_h2o_ssg_orbital_optimization(self):
+        from PyGeminal.mcscf import APSG_CASSCF, SSG_CASSCF
 
         mol = gto.M(
             atom="O 0 0 0; H 0 0.757 0.586; H 0 -0.757 0.586",
@@ -301,7 +303,7 @@ class TestSSGPySCF(unittest.TestCase):
         self.assertTrue(mc.subspace_converged)
         self.assertLessEqual(e_ssg, e_apsg + 1e-6)
         print(
-            "\n[H2O/STO-3G SSG-CASSCF] E_APSG=%.10f  E_SSG=%.10f  lowering=%.3e  subspace_moves=%d"
+            "\n[H2O/STO-3G] APSG=%.10f  SSG=%.10f  lowering=%.3e  subspace_moves=%d"
             % (e_apsg, e_ssg, e_apsg - e_ssg, len(mc.subspace_history))
         )
 

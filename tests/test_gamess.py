@@ -1,4 +1,4 @@
-"""Unit tests for GAMESS punch-file readers (``pygeminal.read_gamess_data``).
+"""Unit tests for GAMESS punch-file readers (``PyGeminal.read_gamess_data``).
 
 Run from the project root after ``pip install -e .``:
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pygeminal.read_gamess_data import (
+from PyGeminal.read_gamess_data import (
     load_gamess_system,
     read_gamess_dat,
     read_gamess_vec,
@@ -48,11 +48,11 @@ class TestGamessReaders(unittest.TestCase):
 
     @unittest.skipUnless(HAS_PYSCF, "PySCF is required")
     def test_load_gamess_system_and_ci(self):
-        from pygeminal import (
+        from PyGeminal import (
             ab_to_det_string,
             ci_from_det_strings,
         )
-        from pygeminal.integrals import mo_space_integrals
+        from PyGeminal.integrals import mo_space_integrals
 
         mol, mo = load_gamess_system(FIXTURE, unit="Angstrom")
         self.assertEqual(mol.nao_nr(), 2)

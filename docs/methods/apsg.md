@@ -6,12 +6,12 @@ are solved by geminal SCF.
 
 ## Entry points
 
-- `pygeminal.APSG(problem, subspaces=None, c0=None, max_cycle=200, tol=1e-10, damping=1.0, verbose=True)`
+- `PyGeminal.APSG(problem, subspaces=None, c0=None, max_cycle=200, tol=1e-10, damping=1.0, verbose=True)`
 - `APSG.from_mf(mf, ncas, nelecas, ncore=None, mo_coeff=None, subspaces=None, **kwargs)`
-- `pygeminal.apsg.kernel(h1e, eri, norb, nelec, subspaces=None, ecore=0.0, **kwargs)`
-- `pygeminal.apsg.default_subspaces(norb, npair)`
-- `pygeminal.apsg.normalize_subspaces(norb, npair, subspaces=None)`
-- `pygeminal.apsg.density_from_coeffs(subspaces, coeffs)`
+- `PyGeminal.apsg.kernel(h1e, eri, norb, nelec, subspaces=None, ecore=0.0, **kwargs)`
+- `PyGeminal.apsg.default_subspaces(norb, npair)`
+- `PyGeminal.apsg.normalize_subspaces(norb, npair, subspaces=None)`
+- `PyGeminal.apsg.density_from_coeffs(subspaces, coeffs)`
 
 `subspaces` is a partition of `range(norb)` into `npair` non-empty, disjoint
 groups. If omitted, `default_subspaces` gives each geminal one RHF-occupied
@@ -21,7 +21,7 @@ orbital and distributes virtual orbitals round-robin.
 
 ```python
 from pyscf import gto
-from pygeminal import APSG, stable_rhf
+from PyGeminal import APSG, stable_rhf
 
 mol = gto.M(
     atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -41,7 +41,7 @@ apsg.analyze()
 ## Orbital optimization
 
 ```python
-from pygeminal.mcscf import APSG_CASSCF
+from PyGeminal.mcscf import APSG_CASSCF
 
 mc = APSG_CASSCF(
     mf, 4, 4, subspaces=((0, 2), (1, 3)), apsg_verbose=False
@@ -61,3 +61,6 @@ e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
   solution; Boys-localized active orbitals and a larger `max_cycle_macro`
   (e.g. 200-300) are more robust. Check `mc.converged`.
 - `APSG` is equivalent to `GVBPP` when every block has one or two orbitals.
+- Orbital optimization is part of the APSG method in the literature: the
+  orbital-optimized result is labelled `APSG` (`APSG_CASSCF`), and the
+  fixed-orbital variant `APSG (fixed MOs)` (`APSG_CASCI`).

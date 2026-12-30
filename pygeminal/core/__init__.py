@@ -1,4 +1,4 @@
-"""Core pieces of pygeminal (pure NumPy/SciPy, no PySCF dependency)."""
+"""Core pieces of PyGeminal (pure NumPy/SciPy, no PySCF dependency)."""
 
 from .hamiltonian import PairHamiltonian
 from .pairspace import PairSpace, add_transitions, clear_caches, swap_transitions

@@ -280,7 +280,7 @@ class APIG(GeminalMethod):
         if self.verbose:
             label = "APIG"
             print(
-                "[pygeminal] %s converged=%s  e=%0.12f  |grad|=%.2e  nfev=%d"
+                "[PyGeminal] %s converged=%s  e=%0.12f  |grad|=%.2e  nfev=%d"
                 % (label, self.converged, self.e_tot, self.optimality, best["nfev"])
             )
         return self
@@ -340,7 +340,7 @@ def kernel(
     if isinstance(nelec, (tuple, list)):
         na, nb = nelec
         if na != nb:
-            raise NotImplementedError("pygeminal APIG currently supports closed-shell singlets only")
+            raise NotImplementedError("PyGeminal APIG currently supports closed-shell singlets only")
         nelec = na + nb
     nelec = int(nelec)
     if nelec % 2 != 0:

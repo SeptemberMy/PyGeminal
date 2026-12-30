@@ -16,9 +16,9 @@ Run from the project root after ``pip install -e .``:
 import numpy as np
 from pyscf import gto, scf
 
-from pygeminal import GVBPP
-from pygeminal.mcscf import GVBPP_CASSCF
-from pygeminal.runtime import Timer, configure_runtime
+from PyGeminal import GVBPP
+from PyGeminal.mcscf import GVBPP_CASSCF
+from PyGeminal.runtime import Timer, configure_runtime
 
 
 # Cartesian coordinates (Angstrom)
@@ -49,7 +49,7 @@ def main():
     ncas, nelecas = 6, 10
     subspaces = ((0,), (1,), (2,), (3,), (4, 5))
 
-    # Fixed RHF MOs: geminal coefficients C are optimized within the partition.
+    # Fixed MOs: geminal coefficients C are optimized within the partition.
     with Timer() as t_fixed:
         gvb = GVBPP.from_mf(
             mf,
@@ -58,7 +58,7 @@ def main():
             subspaces=subspaces,
             verbose=False,
         ).run()
-    print("GVB-pp (fixed RHF MOs): %.12f  (%.3f s)" % (gvb.e_tot, t_fixed.elapsed))
+    print("GVB-pp (fixed MOs): %.12f  (%.3f s)" % (gvb.e_tot, t_fixed.elapsed))
     gvb.analyze()
 
     # Orbital-optimized GVB-pp through PySCF's mc1step.CASSCF driver.
@@ -78,8 +78,8 @@ def main():
         mc.canonicalization = False
         e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 
-    print("OO-GVB-pp energy: %.12f  (%.3f s)" % (e_tot, t_oo.elapsed))
-    print("OO-GVB-pp converged:", mc.converged)
+    print("GVB-pp energy: %.12f  (%.3f s)" % (e_tot, t_oo.elapsed))
+    print("GVB-pp converged:", mc.converged)
     print("energy lowering from orbital optimization: %.3e Ha" % (gvb.e_tot - e_tot))
 
     dm1, dm2 = mc.fcisolver.make_rdm12(mc.ci, ncas, nelecas)

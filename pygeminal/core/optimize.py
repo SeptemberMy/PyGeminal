@@ -1,4 +1,4 @@
-"""Small optimization helpers shared by pygeminal methods."""
+"""Small optimization helpers shared by PyGeminal methods."""
 
 from __future__ import annotations
 

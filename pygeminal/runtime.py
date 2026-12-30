@@ -126,7 +126,7 @@ def configure_runtime(
             str(applied_threads) if applied_threads is not None else "PySCF default"
         )
         print(
-            "[pygeminal] runtime: threads=%s  max_memory=%s"
+            "[PyGeminal] runtime: threads=%s  max_memory=%s"
             % (threads_text, mem_text)
         )
 

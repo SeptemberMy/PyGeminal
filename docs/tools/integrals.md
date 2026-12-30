@@ -1,4 +1,4 @@
-# Integral and SCF helpers (`pygeminal.integrals`)
+# Integral and SCF helpers (`PyGeminal.integrals`)
 
 ## Functions
 
@@ -20,8 +20,8 @@ Both integral helpers reuse PySCF's `mcscf.casci.CASCI.get_h1eff` /
 
 ```python
 from pyscf import gto
-from pygeminal import stable_rhf
-from pygeminal.integrals import active_space_integrals, mo_space_integrals
+from PyGeminal import stable_rhf
+from PyGeminal.integrals import active_space_integrals, mo_space_integrals
 
 mol = gto.M(atom="H 0 0 0; H 0 0 0.74", basis="sto-3g", verbose=0)
 mf = stable_rhf(mol)

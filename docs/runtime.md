@@ -1,7 +1,7 @@
 # Runtime settings: threads, memory and timing
 
 PySCF-based calculations can oversubscribe shared servers when OpenMP,
-OpenBLAS/MKL and the Python process all use every available core.  pygeminal
+OpenBLAS/MKL and the Python process all use every available core.  PyGeminal
 exposes a small runtime helper that centralises thread and memory settings and
 a wall-clock timer used by the example scripts.
 
@@ -35,14 +35,14 @@ All example scripts call `configure_runtime(mol)`, which reads these variables
 and prints the effective settings:
 
 ```text
-[pygeminal] runtime: threads=8  max_memory=8000 MB
+[PyGeminal] runtime: threads=8  max_memory=8000 MB
 ```
 
 In custom Python scripts the same controls are available as a function:
 
 ```python
 from pyscf import gto
-from pygeminal import configure_runtime
+from PyGeminal import configure_runtime
 
 mol = gto.M(atom="H 0 0 0; H 0 0 1.4", basis="sto-3g", verbose=0)
 configure_runtime(mol, threads=8, max_memory=8000)
@@ -76,7 +76,7 @@ NumPy has been imported cannot change an already loaded BLAS library; export
 the variables in the shell (as shown above) when strict BLAS thread control is
 needed.  `pyscf.lib.num_threads(n)` always takes effect immediately.
 
-For pure PySCF code without pygeminal helpers, the equivalent calls are:
+For pure PySCF code without PyGeminal helpers, the equivalent calls are:
 
 ```python
 from pyscf import lib
@@ -87,13 +87,16 @@ mol.max_memory = 8000    # memory limit in MB
 
 ## Timing
 
-The examples report wall-clock times (seconds) for the RHF, fixed-orbital and
-orbital-optimized stages and the total wall time.  The same `Timer` helper
-(backed by `time.perf_counter`) can be used in custom scripts:
+All examples call `configure_runtime(mol)` and report wall-clock times
+(seconds) for the RHF, fixed-orbital and orbital-optimized stages and the
+total wall time; `examples/run_examples.py` also prints the elapsed time of
+each example and the total time of the run.  The same `Timer` helper (backed
+by `time.perf_counter`) can be used in custom scripts:
 
 ```python
-from pygeminal import Timer
+from PyGeminal import APIG, Timer, configure_runtime
 
+configure_runtime(mol, threads=8, max_memory=8000)
 with Timer() as t:
     solver = APIG.from_mf(mf, ncas=2, nelecas=2, verbose=False).run()
 print("APIG time: %.3f s" % t.elapsed)
@@ -106,3 +109,6 @@ timer = Timer().start()
 ...
 print("elapsed: %.3f s" % timer.stop())
 ```
+
+`Timer` objects expose `elapsed` after `stop()` (or after leaving a
+`with Timer() as t:` block).

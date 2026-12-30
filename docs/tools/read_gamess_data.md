@@ -1,4 +1,4 @@
-# GAMESS punch-file readers (`pygeminal.read_gamess_data`)
+# GAMESS punch-file readers (`PyGeminal.read_gamess_data`)
 
 Readers for GAMESS-US punch files (`.dat`) containing `$DATA` (geometry and
 basis) and `$VEC` (MO coefficients) blocks.
@@ -19,12 +19,12 @@ basis) and `$VEC` (MO coefficients) blocks.
 ## Example
 
 ```python
-from pygeminal import (
+from PyGeminal import (
     ci_from_det_strings,
     load_det_strings,
     load_gamess_system,
 )
-from pygeminal.integrals import mo_space_integrals
+from PyGeminal.integrals import mo_space_integrals
 
 mol, mo_all = load_gamess_system("job.dat")
 print(mol.nelectron, mol.nao_nr(), mo_all.shape)

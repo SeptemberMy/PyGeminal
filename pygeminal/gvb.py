@@ -43,7 +43,7 @@ def normalize_gvb_subspaces(norb: int, npair: int, subspaces=None):
 class GVBPP(APSG):
     """Perfect-pairing GVB (GVB-pp) in the seniority-zero space.
 
-    All numerical machinery is inherited from :class:`pygeminal.APSG`;
+    All numerical machinery is inherited from :class:`PyGeminal.APSG`;
     this class restricts the geminal subspaces to sizes 1 or 2 and provides
     GVB-specific pair analysis.
     """
@@ -81,7 +81,7 @@ class GVBPP(APSG):
         pairs = self.pair_analysis()
         info["pairs"] = pairs
         if verbose:
-            print("[pygeminal] %s" % self.name)
+            print("[PyGeminal] %s" % self.name)
             print(
                 "  norb=%d  npair=%d  e_tot=%.12f  (ecore=%.12f)"
                 % (self.problem.norb, self.problem.npair, self.e_tot, self.problem.ecore)
@@ -117,7 +117,7 @@ def kernel(
     if isinstance(nelec, (tuple, list)):
         na, nb = nelec
         if na != nb:
-            raise NotImplementedError("pygeminal GVB-pp supports closed-shell singlets only")
+            raise NotImplementedError("PyGeminal GVB-pp supports closed-shell singlets only")
         nelec = na + nb
     nelec = int(nelec)
     if nelec % 2 != 0:

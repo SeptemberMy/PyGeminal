@@ -11,7 +11,7 @@ wall time.
 
 ```python
 from pyscf import gto
-from pygeminal import APIG, stable_rhf
+from PyGeminal import APIG, stable_rhf
 
 mol = gto.M(atom="H 0 0 0; H 0 0 1.4", basis="sto-3g", verbose=0)
 mf = stable_rhf(mol)
@@ -28,7 +28,7 @@ solver.analyze()
 
 ```python
 from pyscf import gto
-from pygeminal import APSG, GVBPP, stable_rhf
+from PyGeminal import APSG, GVBPP, stable_rhf
 
 mol = gto.M(
     atom="H 0 0 0; H 1.5 0 0; H 0 1.5 0; H 1.5 1.5 0",
@@ -51,9 +51,9 @@ gvb.analyze()
 ## SSG/RSSG
 
 ```python
-from pygeminal import SSG, stable_rhf
-from pygeminal.apsg import default_subspaces
-from pygeminal.mcscf import SSG_CASSCF
+from PyGeminal import SSG, stable_rhf
+from PyGeminal.apsg import default_subspaces
+from PyGeminal.mcscf import SSG_CASSCF
 
 # continuing with the H4/STO-3G mf from the APSG/GVB-pp example above
 subspaces = default_subspaces(4, 2)
@@ -70,7 +70,7 @@ e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 ## pCCD / AP1roG
 
 ```python
-from pygeminal import PCCD, VPCCD, stable_rhf
+from PyGeminal import PCCD, VPCCD, stable_rhf
 
 pccd = PCCD.from_mf(mf, ncas=4, nelecas=4, verbose=False).run()
 print(pccd.e_tot, pccd.converged, pccd.t)
@@ -79,17 +79,17 @@ print(vpccd.e_tot)
 ```
 
 For orbital optimization use `PCCD_CASSCF` (vOO-pCCD, projected amplitudes
-with Lagrange multipliers) or `VPCCD_CASSCF` (variational pCCD) from
-`pygeminal.mcscf`. The `occ_orbitals` argument can be used to choose a custom
+with Lagrange multipliers) or `VPCCD_CASSCF` (variational pCCD, VpCCD) from
+`PyGeminal.mcscf`. The `occ_orbitals` argument can be used to choose a custom
 set of reference occupied orbitals in the active space.
 
 ## Orbital optimization
 
-The `pygeminal.mcscf` module wraps the APIG, APSG, GVB-pp and SSG solvers in
-PySCF's `mc1step.CASSCF` driver:
+The `PyGeminal.mcscf` module wraps the APIG, APSG, GVB-pp, SSG, pCCD/AP1roG,
+VpCCD and DOCI solvers in PySCF's `mc1step.CASSCF` driver:
 
 ```python
-from pygeminal.mcscf import CASSCF, APSG_CASSCF, GVBPP_CASSCF, SSG_CASSCF
+from PyGeminal.mcscf import CASSCF, APSG_CASSCF, GVBPP_CASSCF, SSG_CASSCF
 
 mc = CASSCF(mf, 4, 4, nstarts=3, seed=0)
 e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
@@ -100,14 +100,14 @@ e_tot, e_cas, ci, mo_coeff, mo_energy = mc.kernel()
 ## Determinant-string CI
 
 ```python
-from pygeminal import (
+from PyGeminal import (
     ci_from_det_strings,
     determinant_energy,
     enumerate_det_strings,
     load_det_strings,
     load_gamess_system,
 )
-from pygeminal.integrals import mo_space_integrals
+from PyGeminal.integrals import mo_space_integrals
 
 # From a GAMESS-US punch file ($DATA geometry/basis + $VEC MOs):
 mol, mo_all = load_gamess_system("job.dat")

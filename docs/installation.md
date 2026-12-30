@@ -5,7 +5,7 @@
 - Python >= 3.9
 - NumPy
 - SciPy
-- PySCF for molecular calculations and for the `pygeminal.mcscf` wrappers
+- PySCF for molecular calculations and for the `PyGeminal.mcscf` wrappers
 
 ## Install from source
 
@@ -15,7 +15,7 @@ From the project root (the directory containing `pyproject.toml`):
 pip install -e .
 ```
 
-This exposes the top-level package `pygeminal` (sources in `pygeminal/`).
+This exposes the top-level package `PyGeminal` (sources in `PyGeminal/`).
 
 To install the documentation dependencies as well:
 
@@ -26,8 +26,8 @@ pip install -e ".[docs]"
 ## Verify the installation
 
 ```python
-import pygeminal
-print(pygeminal.__version__)
+import PyGeminal
+print(PyGeminal.__version__)
 ```
 
 ## Run the tests
@@ -37,6 +37,17 @@ The whole suite can be run from the project root with:
 ```bash
 python tests/run_tests.py
 python tests/run_tests.py pccd -v      # selected module(s)
+```
+
+Each test is reported individually with PASS/FAIL status, run time and the
+result lines printed by the test; a final summary gives total/passed/failed/
+errors/skipped counts and lists failures.
+
+All examples can be run and summarized with:
+
+```bash
+python examples/run_examples.py
+python examples/run_examples.py --list
 ```
 
 Individual modules can also be run directly after `pip install -e .`:
@@ -54,12 +65,14 @@ python tests/test_gamess.py
 ```
 
 The `test_core.py` suite uses only NumPy/SciPy. The other test modules and
-all molecular examples require PySCF.
+all molecular examples require PySCF.  See `tests/README.md` and
+`examples/README.md` for the complete lists of test modules and examples with
+their descriptions.
 
 ## Runtime settings
 
 Threads and memory for examples and custom scripts are controlled through
-`pygeminal.configure_runtime` and the environment variables
+`PyGeminal.configure_runtime` and the environment variables
 `PYGEMINAL_THREADS` / `PYGEMINAL_MAX_MEMORY` (with the standard
 `OMP_NUM_THREADS` / `OPENBLAS_NUM_THREADS` / `MKL_NUM_THREADS` variables);
 see {doc}`runtime` for details and timing information.
